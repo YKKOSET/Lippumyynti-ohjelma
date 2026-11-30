@@ -137,7 +137,7 @@ function OstoHistoria() {
 
     return (
         <Box sx={tyylit.sivu}>
-            <Typography variant="h6" sx={tyylit.otsikko}>Osto historia</Typography>
+            <Typography variant="h6" sx={tyylit.otsikko}>Ostohistoria</Typography>
 
             {lataaOstoja && (
                 <Box sx={tyylit.latausRivi}>

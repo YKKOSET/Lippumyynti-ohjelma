@@ -126,12 +126,12 @@ function LippuCard({ lippu }) {
     // Muotoillaan esitysaika luettavaan muotoon
     const esitysaika = lippu.esityskerta?.alkuaika
         ? new Date(lippu.esityskerta.alkuaika).toLocaleString('fi-FI', {
-              weekday: 'short',
-              day: 'numeric',
-              month: 'numeric',
-              hour: '2-digit',
-              minute: '2-digit',
-          })
+            weekday: 'short',
+            day: 'numeric',
+            month: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit',
+        })
         : '';
 
     // Tukee sekä nimeä "nimi" että "nimi_"
@@ -203,6 +203,8 @@ function LippuCard({ lippu }) {
                     <Typography sx={{ fontSize: '1.5rem', fontWeight: 700, textAlign: 'center' }}>
                         {lippu.hinta} €
                     </Typography>
+
+                    <img src={`http://localhost:8080/api/liput/${lippu.id}/qr`} alt="Lipun QR-koodi" width="130" height="130"/>
 
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                         <TilaKytkin
