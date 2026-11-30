@@ -1,22 +1,24 @@
 const API_BASE = 'http://localhost:8080/api';
-const username = import.meta.env.VITE_LIPPU_USER;
-const password = import.meta.env.VITE_LIPPU_PASSWORD;
+const AUTH_BASE = 'http://localhost:8080';
+/* const username = import.meta.env.VITE_LIPPU_USER;
+const password = import.meta.env.VITE_LIPPU_PASSWORD; */
 
 // Basic-tunnistautuminen myös ääkkösiä sisältäville tunnuksille.
-const basicAuth = () => {
+/* const basicAuth = () => {
     let binaari = '';
     new TextEncoder().encode(`${username ?? ''}:${password ?? ''}`)
         .forEach((tavu) => { binaari += String.fromCharCode(tavu); });
     return `Basic ${btoa(binaari)}`;
-};
+}; */
 
 // Yleinen pyyntö: palauttaa vastauksen JSON-muodossa (tai null) ja heittää virheen, jos pyyntö epäonnistuu.
 const pyynto = async (metodi, polku, runko, virheteksti = 'Pyyntö epäonnistui', signal) => {
     const res = await fetch(`${API_BASE}${polku}`, {
         method: metodi,
         signal,
+        credentials: 'include',
         headers: {
-            'Authorization': basicAuth(),
+            // 'Authorization': basicAuth(),
             'Accept': 'application/json',
             ...(runko !== undefined && { 'Content-Type': 'application/json' }),
         },
@@ -146,6 +148,61 @@ export const api = {
     // Palauttaa { saatavilla, jaljella, viesti }
     tarkistaSaatavuus: (esityskertaId, maara) =>
         pyynto('GET', `/liput/saatavuus?esityskertaId=${esityskertaId}&maara=${maara}`, undefined, 'Saatavuuden tarkistus epäonnistui'),
+};
+
+
+//Kirjautuminen alkaa
+export const kirjaudu = async (username, password) => {
+
+    const body = new URLSearchParams();
+
+    body.append('username', username);
+    body.append('password', password);
+
+    const res = await fetch(`${AUTH_BASE}/login`, {
+        method: 'POST',
+        credentials: 'include',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded'
+        },
+        body: body.toString()
+    });
+
+    if (!res.ok) {
+        throw new Error('Kirjautuminen epäonnistui');
+    }
+
+    return true;
+};
+
+
+export const tarkistaKirjautuminen = async () => {
+
+    const res = await fetch(`${AUTH_BASE}/api/me`, {
+        method: 'GET',
+        credentials: 'include'
+    });
+
+    if (!res.ok) {
+        return null;
+    }
+
+    return await res.json();
+};
+
+
+export const kirjauduUlos = async () => {
+
+    const res = await fetch(`${AUTH_BASE}/logout`, {
+        method: 'POST',
+        credentials: 'include'
+    });
+
+    if (!res.ok) {
+        throw new Error('Uloskirjautuminen epäonnistui');
+    }
+
+    return true;
 };
 
 // Käyttö komponentissa: <LippuTietokanta>{(api) => ...}</LippuTietokanta>
