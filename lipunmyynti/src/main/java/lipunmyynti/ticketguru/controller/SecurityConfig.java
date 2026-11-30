@@ -62,23 +62,23 @@ public class SecurityConfig {
                                                 // Ostohistoria: vain tunnus ADMIN ja MYYJA
                                                 .requestMatchers(HttpMethod.GET, "/api/ostot")
                                                 .access((authentication, context) -> new AuthorizationDecision(
-                                                                authentication.get().getName().equals("admin") ||
+                                                                authentication.get().getName().equals("ADMIN") ||
                                                                                 authentication.get().getName()
-                                                                                                .equals("myyja")))
+                                                                                                .equals("MYYJA")))
                                                 // .hasAnyAuthority("ADMIN", "MYYJA")
 
                                                 // Myynti: vain tunnus ADMIN ja MYYJA
                                                 .requestMatchers(HttpMethod.POST, "/api/liput/**")
                                                 .access((authentication, context) -> new AuthorizationDecision(
-                                                                authentication.get().getName().equals("admin") ||
+                                                                authentication.get().getName().equals("ADMIN") ||
                                                                                 authentication.get().getName()
-                                                                                                .equals("myyja")))
+                                                                                                .equals("MYYJA")))
                                                 //.hasAnyAuthority("ADMIN", "MYYJA")
                                                 .requestMatchers(HttpMethod.POST, "/api/ostot")
                                                 .access((authentication, context) -> new AuthorizationDecision(
-                                                                authentication.get().getName().equals("admin") ||
+                                                                authentication.get().getName().equals("ADMIN") ||
                                                                                 authentication.get().getName()
-                                                                                                .equals("myyja")))
+                                                                                                .equals("MYYJA")))
                                                 //.hasAnyAuthority("ADMIN", "MYYJA")
 
                                                 // Tietojen muuttaminen vain ADMIN
