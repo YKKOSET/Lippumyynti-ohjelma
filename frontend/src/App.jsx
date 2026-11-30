@@ -1,9 +1,12 @@
 // npm install @fontsource/redaction
+import { useEffect } from 'react';
 
-import CssBaseline from '@mui/material/CssBaseline'
-import { useState } from 'react'
+import CssBaseline from '@mui/material/CssBaseline';
+import { useState } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router';
 import Typography from '@mui/material/Typography'
+import { Box } from '@mui/material';
+import { CircularProgress } from '@mui/material';
 
 import TicketSales from './components/TicketSales'
 import OstoHistoria from './components/OstoHistoria'
@@ -12,6 +15,9 @@ import Etusivu from './components/Etusivu';
 import Tarkistus from './components/Tarkistus';
 import Virhe from './components/Virhe';
 import Tapahtumalomake from './components/Tapahtumalomake';
+import Login from './components/Login';
+
+import { tarkistaKirjautuminen } from './components/LippuTietokanta';
 
 import './App.css'
 
@@ -108,24 +114,67 @@ const teema = createTheme({
 function App() {
 
   const [haettuLippu, setHaettuLippu] = useState(null);
+  const [kirjautunut, setKirjautunut] = useState(false);
+  const [tarkistettu, setTarkistettu] = useState(false);
+
+  const tarkista = async () => {
+    try {
+      const user = await tarkistaKirjautuminen();
+      setKirjautunut(!!user);
+
+    } catch (err) {
+      setKirjautunut(false);
+
+    } finally {
+      setTarkistettu(true);
+    }
+  };
+
+  useEffect(() => {
+    tarkista();
+  }, []);
+
+  if (!tarkistettu) {
+    return (
+      <ThemeProvider theme={teema}>
+        <CssBaseline />
+        <Box
+          sx={{
+            minHeight: '100vh',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center'
+          }}
+        >
+          <CircularProgress />
+        </Box>
+      </ThemeProvider>
+    );
+  }
+
 
   return (
     <>
       <ThemeProvider theme={teema}>
         <CssBaseline />
-        <BrowserRouter>
-          <Routes>
-            <Route path='/' element={<Menuvalikko />} >
-              <Route index element={<Etusivu />} />
-              <Route path='myynti' element={<TicketSales />} />
-              <Route path='ostohistoria' element={<OstoHistoria />} />
-              <Route path='/tarkistus' element={<Tarkistus />} />
-              <Route path='/lisaatapahtuma' element={<Tapahtumalomake />} />
-              <Route path='/virhe' element={<Virhe />} />
-              <Route path='*' element={<Virhe virhe='Kyseistä sivua ei ole' />} />
-            </Route>
-          </Routes>
-        </BrowserRouter>
+
+        {!kirjautunut ? (
+          <Login onLoginSuccess={tarkista} />
+        ) : (
+          <BrowserRouter>
+            <Routes>
+              <Route path='/' element={<Menuvalikko />} >
+                <Route index element={<Etusivu />} />
+                <Route path='myynti' element={<TicketSales />} />
+                <Route path='ostohistoria' element={<OstoHistoria />} />
+                <Route path='/tarkistus' element={<Tarkistus />} />
+                <Route path='/lisaatapahtuma' element={<Tapahtumalomake />} />
+                <Route path='/virhe' element={<Virhe />} />
+                <Route path='*' element={<Virhe virhe='Kyseistä sivua ei ole' />} />
+              </Route>
+            </Routes>
+          </BrowserRouter>
+        )}
       </ThemeProvider>
 
     </>

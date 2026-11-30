@@ -14,9 +14,14 @@ import PointOfSaleIcon from '@mui/icons-material/PointOfSale';
 import ReceiptLongIcon from '@mui/icons-material/ReceiptLong';
 import CheckIcon from '@mui/icons-material/Check';
 import EditCalendarIcon from '@mui/icons-material/EditCalendar';
+import LockIcon from '@mui/icons-material/Lock';
+import { Alert } from '@mui/material';
+import EiOikeuksia from './EiOikeuksia';
 
 import '@fontsource/redaction';
 import { api } from './LippuTietokanta';
+import { kirjauduUlos } from './LippuTietokanta';
+import { useNavigate } from 'react-router';
 
 // Sivut, joille tapahtumat ja liput haetaan
 const TIETOJA_TARVITSEVAT_SIVUT = ['/myynti', '/ostohistoria'];
@@ -37,9 +42,25 @@ function Menuvalikko() {
   // Navigoinnin mukana tullut tapahtuma
   const navigoituTapahtuma = location.state?.tapahtuma ?? null;
 
+  // Uloskirjautumiseen
+  const navigate = useNavigate();
+  const logout = async () => {
+    try {
+      await kirjauduUlos();
+      window.location.href = '/';
+    } catch (err) {
+      console.error('Uloskirjautuminen epäonnistui:', err);
+    }
+  };
+
   // Haetaan tapahtumat ja liput, kun "Myynti" tai "Osto historia" -näkymä avataan
   useEffect(() => {
-    if (!TIETOJA_TARVITSEVAT_SIVUT.includes(location.pathname)) return;
+
+    // Tyhjennetään edellisen sivun virhe navigoinnin yhteydessä
+    setVirhe('');
+    if (!TIETOJA_TARVITSEVAT_SIVUT.includes(location.pathname)) {
+      return;
+    }
 
     const ac = new AbortController();
 
@@ -56,7 +77,12 @@ function Menuvalikko() {
       } catch (err) {
         if (err.name === 'AbortError') return;
         console.error('Tietojen haku epäonnistui:', err);
-        setVirhe('Tietojen haku epäonnistui');
+
+        if (err.status === 403) {
+          setVirhe('EI_OIKEUKSIA');
+        } else {
+          setVirhe('Tietojen haku epäonnistui');
+        }
       } finally {
         if (!ac.signal.aborted) setLataa(false);
       }
@@ -81,27 +107,27 @@ function Menuvalikko() {
     <Menu anchorEl={anchorEl} open={Boolean(anchorEl)} onClose={menuClose}>
 
       <MenuItem onClick={menuClose} component={Link} to='/'>
-        <ListItemIcon><HomeIcon/></ListItemIcon>
+        <ListItemIcon><HomeIcon /></ListItemIcon>
         <ListItemText primary='Etusivu' />
       </MenuItem>
 
       <MenuItem onClick={menuClose} component={Link} to='/tarkistus'>
-        <ListItemIcon><CheckIcon/></ListItemIcon>
+        <ListItemIcon><CheckIcon /></ListItemIcon>
         <ListItemText primary='Tarkistus' />
       </MenuItem>
 
       <MenuItem onClick={menuClose} component={Link} to='/myynti'>
-        <ListItemIcon><PointOfSaleIcon/></ListItemIcon>
+        <ListItemIcon><PointOfSaleIcon /></ListItemIcon>
         <ListItemText primary='Myynti' />
       </MenuItem>
 
       <MenuItem onClick={menuClose} component={Link} to='/ostohistoria'>
-        <ListItemIcon><ReceiptLongIcon/></ListItemIcon>
-        <ListItemText primary='Osto historia' />
+        <ListItemIcon><ReceiptLongIcon /></ListItemIcon>
+        <ListItemText primary='Myyntiraportti' />
       </MenuItem>
 
       <MenuItem onClick={menuClose} component={Link} to='/lisaatapahtuma'>
-        <ListItemIcon><EditCalendarIcon/></ListItemIcon>
+        <ListItemIcon><EditCalendarIcon /></ListItemIcon>
         <ListItemText primary='Lisää tapahtuma' />
       </MenuItem>
 
@@ -110,20 +136,37 @@ function Menuvalikko() {
 
   return (
     <>
-      <Box sx={{
-        top: 0, left: 0, display: 'flex', alignItems: 'center', p: 1, bgcolor: 'secondary.main', color: 'secondary.contrastText'
-      }}>
+      <Box sx={{ top: 0, left: 0, display: 'flex', alignItems: 'center', p: 1, bgcolor: 'secondary.main', color: 'secondary.contrastText' }}>
         <IconButton onClick={menuOpen} sx={{ color: 'inherit' }}>
           <MenuIcon />
         </IconButton>
 
         {menu}
 
-        <Typography sx={{ fontFamily: '"Redaction", serif'}}>TicketGuru</Typography>
+        <Typography sx={{ fontFamily: '"Redaction", serif' }}>TicketGuru</Typography>
+
+
+        <Box sx={{ flexGrow: 1 }} />
+        <IconButton onClick={logout} sx={{ color: 'inherit' }} title="Kirjaudu ulos"><LockIcon />
+        </IconButton>
+
+
       </Box>
 
       <Box>
-        <Outlet context={{ tapahtumat, liput, lataa, virhe, navigoituTapahtuma }} />
+        {virhe === 'EI_OIKEUKSIA' ? (
+          <EiOikeuksia />
+        ) : (
+          <>
+            {virhe && (
+              <Alert severity="error">
+                {virhe}
+              </Alert>
+            )}
+
+            <Outlet context={{ tapahtumat, liput, lataa, virhe, navigoituTapahtuma }} />
+          </>
+        )}
       </Box>
     </>
   );
