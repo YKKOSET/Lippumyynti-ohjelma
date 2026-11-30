@@ -6,18 +6,7 @@ import { TextField } from '@mui/material';
 import SearchIcon from '@mui/icons-material/Search';
 import CircularProgress from '@mui/material/CircularProgress';
 import Tapahtumakortti from './Tapahtumakortti';
-
-const API_URL = 'https://lippumyynti-ohjelma.onrender.com/api/tapahtumat';
-
-const username = import.meta.env.VITE_LIPPU_USER;
-const password = import.meta.env.VITE_LIPPU_PASSWORD;
-
-// Etusivu: listaa tapahtumat (tapahtumakortit). 
-// Yläoikealla hakuominaisuus tapahtumille: suurennuslasi ja textfield (hae tapahtumaa nimellä).
-
-// Jatkoa varten: Eritellään kortin tiedot niin, että kun klikkaa tapahtumakorttia (linkki on koko kortti), 
-// näkyy tapahtuman tarkemmat tiedot, kuten esityskerrat sekä myy lippu-linkkipainike, 
-// jota klikattaessa aukeaa myy lippuja-lomake (pohjatietona ko. tapahtuma).
+import { api } from './LippuTietokanta';
 
 function Etusivu() {
 
@@ -29,15 +18,8 @@ function Etusivu() {
     useEffect(() => {
         const haeTapahtumat = async () => {
             try {
-                const vastaus = await fetch(API_URL);
-
-                if (!vastaus.ok) {
-                    throw new Error('Tapahtumien haku epäonnistui');
-                }
-
-                const data = await vastaus.json();
-                setTapahtumat(data);
-
+                const data = await api.tapahtumat.hae();
+                setTapahtumat(data ?? []);
             } catch (error) {
                 console.error(error);
                 setVirhe('Tapahtumien lataaminen epäonnistui.');
@@ -54,7 +36,7 @@ function Etusivu() {
     }
 
     if (virhe) {
-        return { virhe };
+        return <Typography color="error">{virhe}</Typography>;
     }
 
     const suodatetutTapahtumat = tapahtumat.filter((tapahtuma) =>
@@ -79,8 +61,8 @@ function Etusivu() {
                 />
             </Box>
 
-            <Box>
-                <Typography>Tapahtumat</Typography>
+            <Box sx={{ml: 3}}>
+                <Typography variant="h3" align="left" sx={{mb: 1}}>Tapahtumat</Typography>
 
                 <Box
                     sx={{

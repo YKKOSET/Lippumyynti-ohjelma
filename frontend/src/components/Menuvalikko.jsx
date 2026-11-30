@@ -11,39 +11,32 @@ import MenuIcon from '@mui/icons-material/Menu';
 import HomeIcon from '@mui/icons-material/Home';
 import ListItemIcon from '@mui/material/ListItemIcon';
 import PointOfSaleIcon from '@mui/icons-material/PointOfSale';
+import ReceiptLongIcon from '@mui/icons-material/ReceiptLong';
 import CheckIcon from '@mui/icons-material/Check';
+import EditCalendarIcon from '@mui/icons-material/EditCalendar';
+import LockIcon from '@mui/icons-material/Lock';
+import { Alert } from '@mui/material';
+import EiOikeuksia from './EiOikeuksia';
 
 import '@fontsource/redaction';
+import { api } from './LippuTietokanta';
+import { kirjauduUlos } from './LippuTietokanta';
+import { useNavigate } from 'react-router';
 
-// OSOITE: vaihda omaksi (tapahtumat samasta osoitteesta kuin Tapahtumakortin tiedot)
-const API_BASE = 'https://lippumyynti-ohjelma.onrender.com/api';
+// Sivut, joille tapahtumat ja liput haetaan
+const TIETOJA_TARVITSEVAT_SIVUT = ['/myynti', '/ostohistoria'];
 
-const URLS = {
-  tapahtumat: `${API_BASE}/tapahtumat`,
-  liput: `${API_BASE}/liput`,
-};
+// Palauttaa aina taulukon
+const taulukoksi = (data) => (Array.isArray(data) ? data : []);
 
-// Basic-tunnistautuminen (poista, jos API ei vaadi sitä)
-const username = import.meta.env.VITE_LIPPU_USER;
-const password = import.meta.env.VITE_LIPPU_PASSWORD;
-
-// Hakee osoitteen ja palauttaa aina taulukon
-const haeJson = async (url, signal) => {
-  const res = await fetch(url, {
-    signal,
-    headers: { Authorization: 'Basic ' + btoa(`${username}:${password}`) },
-  });
-  if (!res.ok) throw new Error(`Haku epäonnistui (${url}): ${res.status}`);
-  const data = await res.json();
-  return Array.isArray(data) ? data : [];
-};
-
-
-
-
-function Menuvalikko() {
+function Menuvalikko({ eiOikeuksia, setEiOikeuksia }) {
   const location = useLocation();
   const [anchorEl, setAnchorEl] = useState(null);
+
+  // Nollataan käyttöoikeusvirhe sivua vaihdettaessa
+  useEffect(() => {
+    setEiOikeuksia(false);
+  }, [location.pathname]);
 
   // Lipunmyynnin tiedot
   const [tapahtumat, setTapahtumat] = useState([]);
@@ -52,11 +45,27 @@ function Menuvalikko() {
   const [virhe, setVirhe] = useState('');
 
   // Navigoinnin mukana tullut tapahtuma
-    const navigoituTapahtuma = location.state?.tapahtuma ?? null;
+  const navigoituTapahtuma = location.state?.tapahtuma ?? null;
 
-  // Haetaan tapahtumat ja liput, kun "Myy lippuja" -näkymä avataan
+  // Uloskirjautumiseen
+  const navigate = useNavigate();
+  const logout = async () => {
+    try {
+      await kirjauduUlos();
+      window.location.href = '/';
+    } catch (err) {
+      console.error('Uloskirjautuminen epäonnistui:', err);
+    }
+  };
+
+  // Haetaan tapahtumat ja liput, kun "Myynti" tai "Osto historia" -näkymä avataan
   useEffect(() => {
-    if (location.pathname !== '/myynti') return;
+
+    // Tyhjennetään edellisen sivun virhe navigoinnin yhteydessä
+    setVirhe('');
+    if (!TIETOJA_TARVITSEVAT_SIVUT.includes(location.pathname)) {
+      return;
+    }
 
     const ac = new AbortController();
 
@@ -65,11 +74,11 @@ function Menuvalikko() {
       setVirhe('');
       try {
         const [t, l] = await Promise.all([
-          haeJson(URLS.tapahtumat, ac.signal),
-          haeJson(URLS.liput, ac.signal),
+          api.tapahtumat.hae(ac.signal),
+          api.liput.hae(ac.signal),
         ]);
-        setTapahtumat(t);
-        setLiput(l);
+        setTapahtumat(taulukoksi(t));
+        setLiput(taulukoksi(l));
       } catch (err) {
         if (err.name === 'AbortError') return;
         console.error('Tietojen haku epäonnistui:', err);
@@ -98,18 +107,28 @@ function Menuvalikko() {
     <Menu anchorEl={anchorEl} open={Boolean(anchorEl)} onClose={menuClose}>
 
       <MenuItem onClick={menuClose} component={Link} to='/'>
-        <ListItemIcon><HomeIcon/></ListItemIcon>
+        <ListItemIcon><HomeIcon /></ListItemIcon>
         <ListItemText primary='Etusivu' />
       </MenuItem>
 
       <MenuItem onClick={menuClose} component={Link} to='/tarkistus'>
-        <ListItemIcon><CheckIcon/></ListItemIcon>
+        <ListItemIcon><CheckIcon /></ListItemIcon>
         <ListItemText primary='Tarkistus' />
       </MenuItem>
 
       <MenuItem onClick={menuClose} component={Link} to='/myynti'>
-        <ListItemIcon><PointOfSaleIcon/></ListItemIcon>
+        <ListItemIcon><PointOfSaleIcon /></ListItemIcon>
         <ListItemText primary='Myynti' />
+      </MenuItem>
+
+      <MenuItem onClick={menuClose} component={Link} to='/ostohistoria'>
+        <ListItemIcon><ReceiptLongIcon /></ListItemIcon>
+        <ListItemText primary='Myyntiraportti' />
+      </MenuItem>
+
+      <MenuItem onClick={menuClose} component={Link} to='/lisaatapahtuma'>
+        <ListItemIcon><EditCalendarIcon /></ListItemIcon>
+        <ListItemText primary='Lisää tapahtuma' />
       </MenuItem>
 
     </Menu>;
@@ -117,23 +136,40 @@ function Menuvalikko() {
 
   return (
     <>
-      <Box sx={{
-        top: 0, left: 0, display: 'flex', alignItems: 'center', p: 1, bgcolor: 'secondary.main', color: 'secondary.contrastText'
-      }}>
+      <Box sx={{ top: 0, left: 0, display: 'flex', alignItems: 'center', p: 1, bgcolor: 'secondary.main', color: 'secondary.contrastText' }}>
         <IconButton onClick={menuOpen} sx={{ color: 'inherit' }}>
           <MenuIcon />
         </IconButton>
 
         {menu}
 
-        <Typography sx={{ fontFamily: '"Redaction", serif'}}>TicketGuru</Typography>
+        <Typography sx={{ fontFamily: '"Redaction", serif' }}>TicketGuru</Typography>
+
+
+        <Box sx={{ flexGrow: 1 }} />
+        <IconButton onClick={logout} sx={{ color: 'inherit' }} title="Kirjaudu ulos"><LockIcon />
+        </IconButton>
+
+
       </Box>
 
-      <Box>
+    <Box>
+      {eiOikeuksia ? (
+        <EiOikeuksia />
+      ) : (
+        <>
+          {virhe && (
+            <Alert severity="error">
+              {virhe}
+            </Alert>
+          )}
         <Outlet context={{ tapahtumat, liput, lataa, virhe, navigoituTapahtuma }} />
-      </Box>
-    </>
-  );
+
+        </>
+      )}
+    </Box>
+  </>
+);
 }
 
 export default Menuvalikko;

@@ -22,9 +22,23 @@ public class UserDetailsServiceIMPL implements UserDetailsService {
 
     @Override 
     public  UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
+//JOS SISÄÄNKIRJAUTUMINEN EI ONNISTU: TARKISTA TERMINAALIN TULOSTUS
+        System.out.println("Kirjautumisyritys: " + username);
+
         AppUser curruser = repository.findByUsername(username);
-        UserDetails user = new org.springframework.security.core.userdetails.User(username, curruser.getPasswordHash(),
-        AuthorityUtils.createAuthorityList(curruser.getRole()));
-        return user;
+
+        if (curruser == null) {
+            System.out.println("Käyttäjää ei löydy: " + username);
+            throw new UsernameNotFoundException("Käyttäjää ei löydy");
+        }
+
+        System.out.println("Käyttäjä löytyi: " + curruser.getUsername());
+        System.out.println("Rooli: " + curruser.getRole());
+
+        return new org.springframework.security.core.userdetails.User(
+            curruser.getUsername(),
+            curruser.getPasswordHash(),
+            AuthorityUtils.createAuthorityList(curruser.getRole())
+        );
     }
 }
