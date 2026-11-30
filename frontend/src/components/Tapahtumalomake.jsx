@@ -276,7 +276,7 @@ const Tapahtumalomake = ({ onSubmit }) => {
                     <Stack spacing={2}>
 
                         <FormControl fullWidth>
-                            <InputLabel sx={{color: 'primary.main'}}>
+                            <InputLabel sx={{color: 'primary.dark'}}>
                                 Valitse järjestäjä
                             </InputLabel>
 
@@ -408,7 +408,7 @@ const Tapahtumalomake = ({ onSubmit }) => {
                     <Stack spacing={2}>
 
                         <FormControl fullWidth required>
-                            <InputLabel sx={{color: 'primary.main'}}>
+                            <InputLabel sx={{color: 'primary.dark'}}>
                                 Valitse tapahtuma
                             </InputLabel>
 
