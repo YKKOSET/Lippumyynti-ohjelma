@@ -6,6 +6,7 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.authorization.AuthorizationDecision;
 import org.springframework.security.config.Customizer;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
@@ -44,31 +45,51 @@ public class SecurityConfig {
                                 .authorizeHttpRequests(authorize -> authorize
                                                 .requestMatchers("/css/**").permitAll()
                                                 .requestMatchers("/h2-console/**").permitAll()
-                                                // kaikki voi tarkistaa liput
-                                                .requestMatchers(HttpMethod.GET, "/api/liput", "/api/liput/*")
-                                                .hasAnyAuthority("ADMIN", "USER", "MYYJA")
-                                                .requestMatchers(HttpMethod.PATCH, "/api/liput", "/api/liput/*")
-                                                .hasAnyAuthority("ADMIN", "USER", "MYYJA")
-                                                // kaikki näkee tapahtumat
-                                                .requestMatchers(HttpMethod.GET, "/api/tapahtumat").permitAll()
-                                                // kaikkien kirjautumisen tila voidaan tarkistaa
+
+                                                // Kaikkien kirjautumistilan tarkistus
                                                 .requestMatchers(HttpMethod.GET, "/api/me").authenticated()
-                                                // Myyntiraportti / ostohistoria: ADMIN ja MYYJA
-                                                .requestMatchers(HttpMethod.GET, "/api/ostot")
+                                                // Kaikki voivat nähdä tapahtumat
+                                                .requestMatchers(HttpMethod.GET, "/api/tapahtumat").permitAll()
+
+                                                // USER ja ADMIN voivat tarkistaa liput
+                                                .requestMatchers(HttpMethod.GET, "/api/liput", "/api/liput/**")
                                                 .hasAnyAuthority("ADMIN", "USER")
-                                                .requestMatchers(HttpMethod.GET, "/api/**").hasAuthority("ADMIN")
-                                                // Myynti: ADMIN ja MYYJA
+
+                                                // USER ja ADMIN voivat merkitä lipun käytetyksi
+                                                .requestMatchers(HttpMethod.PATCH, "/api/liput", "/api/liput/**")
+                                                .hasAnyAuthority("ADMIN", "USER")
+
+                                                // Ostohistoria: vain tunnus ADMIN ja MYYJA
+                                                .requestMatchers(HttpMethod.GET, "/api/ostot")
+                                                .access((authentication, context) -> new AuthorizationDecision(
+                                                                authentication.get().getName().equals("admin") ||
+                                                                                authentication.get().getName()
+                                                                                                .equals("myyja")))
+                                                // .hasAnyAuthority("ADMIN", "MYYJA")
+
+                                                // Myynti: vain tunnus ADMIN ja MYYJA
                                                 .requestMatchers(HttpMethod.POST, "/api/liput/**")
-                                                .hasAnyAuthority("ADMIN", "MYYJA")
+                                                .access((authentication, context) -> new AuthorizationDecision(
+                                                                authentication.get().getName().equals("admin") ||
+                                                                                authentication.get().getName()
+                                                                                                .equals("myyja")))
+                                                //.hasAnyAuthority("ADMIN", "MYYJA")
                                                 .requestMatchers(HttpMethod.POST, "/api/ostot")
-                                                .hasAnyAuthority("ADMIN", "MYYJA")
-                                                // Tapahtuman/tietojen hallinta vain ADMIN
+                                                .access((authentication, context) -> new AuthorizationDecision(
+                                                                authentication.get().getName().equals("admin") ||
+                                                                                authentication.get().getName()
+                                                                                                .equals("myyja")))
+                                                //.hasAnyAuthority("ADMIN", "MYYJA")
+
+                                                // Tietojen muuttaminen vain ADMIN
                                                 .requestMatchers(HttpMethod.PUT, "/api/**")
                                                 .hasAuthority("ADMIN")
                                                 .requestMatchers(HttpMethod.POST, "/api/**")
                                                 .hasAuthority("ADMIN")
                                                 .requestMatchers(HttpMethod.DELETE, "/api/**")
                                                 .hasAuthority("ADMIN")
+
+                                                // Kaikki muut API-pyynnöt vaativat kirjautumisen
                                                 .anyRequest().authenticated())
 
                                 // .httpBasic(Customizer.withDefaults()) // Postman's login. Kommentoitu pois,

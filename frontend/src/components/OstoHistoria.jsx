@@ -61,6 +61,8 @@ const muotoileOstoAika = (arvo) => {
 function OstoHistoria() {
     const { tapahtumat = [] } = useOutletContext();
 
+    const [virheellinenOikeus, setVirheellinenOikeus] = useState(false);
+
     const [ostot, setOstot] = useState([]);
     const [lataaOstoja, setLataaOstoja] = useState(true);
     const [ostotVirhe, setOstotVirhe] = useState('');
@@ -82,7 +84,13 @@ function OstoHistoria() {
             } catch (err) {
                 if (err.name === 'AbortError') return;
                 console.error('Ostotapahtumien haku epäonnistui:', err);
-                setOstotVirhe(err.message || 'Ostotapahtumien haku epäonnistui.');
+
+                if (err.status === 403) {
+                    setVirheellinenOikeus(true);
+                    setOstotVirhe('');
+                } else {
+                    setOstotVirhe(err.message || 'Ostotapahtumien haku epäonnistui.');
+                }
             } finally {
                 if (!ac.signal.aborted) setLataaOstoja(false);
             }
@@ -140,7 +148,7 @@ function OstoHistoria() {
 
             {ostotVirhe && <Typography color="error" sx={tyylit.sisennys}>{ostotVirhe}</Typography>}
 
-            {!lataaOstoja && !ostotVirhe && ostot.length === 0 && (
+            {!lataaOstoja && !ostotVirhe && !virheellinenOikeus && ostot.length === 0 && (
                 <Typography sx={{ ...tyylit.sisennys, color: VARIT.himmea }}>
                     Ostotapahtumia ei löytynyt. Tarkista, että GET /api/ostot palauttaa tallennetut ostot.
                 </Typography>

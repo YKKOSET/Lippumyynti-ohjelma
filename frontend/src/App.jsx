@@ -116,6 +116,7 @@ function App() {
   const [haettuLippu, setHaettuLippu] = useState(null);
   const [kirjautunut, setKirjautunut] = useState(false);
   const [tarkistettu, setTarkistettu] = useState(false);
+  const [eiOikeuksia, setEiOikeuksia] = useState(false);
 
   const tarkista = async () => {
     try {
@@ -129,10 +130,24 @@ function App() {
       setTarkistettu(true);
     }
   };
-
+  // Kirjautumisen tarkistus
   useEffect(() => {
     tarkista();
   }, []);
+
+  // Yhteinen 403-käsittely
+  useEffect(() => {
+    const kasittele403 = () => {
+      setEiOikeuksia(true);
+    };
+
+    window.addEventListener('api-ei-oikeuksia', kasittele403);
+
+    return () => {
+      window.removeEventListener('api-ei-oikeuksia', kasittele403);
+    };
+  }, []);
+
 
   if (!tarkistettu) {
     return (
@@ -163,7 +178,7 @@ function App() {
         ) : (
           <BrowserRouter>
             <Routes>
-              <Route path='/' element={<Menuvalikko />} >
+              <Route path='/' element={<Menuvalikko eiOikeuksia={eiOikeuksia} setEiOikeuksia={setEiOikeuksia} />}>
                 <Route index element={<Etusivu />} />
                 <Route path='myynti' element={<TicketSales />} />
                 <Route path='ostohistoria' element={<OstoHistoria />} />
