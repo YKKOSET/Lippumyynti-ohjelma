@@ -204,12 +204,7 @@ function LippuCard({ lippu }) {
                         {lippu.hinta} €
                     </Typography>
 
-                    <img
-                        src={`http://localhost:8080/api/liput/${lippu.id}/qr`}
-                        alt="Lipun QR-koodi"
-                        width="130"
-                        height="130"
-                    />
+                    <img src={`http://localhost:8080/api/liput/${lippu.id}/qr`} alt="Lipun QR-koodi" width="130" height="130"/>
 
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                         <TilaKytkin

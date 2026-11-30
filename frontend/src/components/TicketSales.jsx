@@ -369,7 +369,7 @@ function MyyntiSisalto({ onMaksu, api }) {
 
             <Box sx={tyylit.haku}>
                 <FormControl size="small" sx={tyylit.hakuKentta}>
-                    <InputLabel id="haku-tapahtuma" shrink>Tapahtuma</InputLabel>
+                    <InputLabel id="haku-tapahtuma" shrink sx={{color: 'primary.main',}}>Tapahtuma</InputLabel>
                     <Select
                         labelId="haku-tapahtuma"
                         label="Tapahtuma"
@@ -388,7 +388,7 @@ function MyyntiSisalto({ onMaksu, api }) {
                 </FormControl>
 
                 <FormControl size="small" sx={tyylit.hakuKentta}>
-                    <InputLabel id="haku-esitys" shrink>Esityskerta</InputLabel>
+                    <InputLabel id="haku-esitys" shrink sx={{color: 'primary.main',}}>Esityskerta</InputLabel>
                     <Select
                         labelId="haku-esitys"
                         label="Esityskerta"
