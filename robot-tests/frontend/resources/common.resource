@@ -6,7 +6,7 @@ ${BASE_URL}    http://localhost:5173
 
 *** Keywords ***
 Avaa sovellus
-    New Browser    chromium    headless=False
+    New Browser    chromium    headless=True
     New Context
     New Page    ${BASE_URL}
 
@@ -14,7 +14,4 @@ Sulje selain
     Close Browser
 
 Odota etusivun latautumista
-    Wait For Elements State
-    ...    text=Tapahtumat
-    ...    visible
-    ...    timeout=30s
+    Wait For Elements State        text=TicketGuru       visible    timeout=30s
