@@ -26,6 +26,9 @@ const pyynto = async (metodi, polku, runko, virheteksti = 'Pyyntö epäonnistui'
     });
     const vastaus = await res.text();
     if (!res.ok) {
+        if (res.status === 403) {
+        window.dispatchEvent(new Event('api-ei-oikeuksia'));
+    }
         throw Object.assign(new Error(`${virheteksti} (${res.status}): ${vastaus || res.statusText}`), { status: res.status });
     }
     try { return vastaus ? JSON.parse(vastaus) : null; } catch { return null; }

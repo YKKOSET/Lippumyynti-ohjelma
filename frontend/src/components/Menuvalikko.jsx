@@ -29,9 +29,14 @@ const TIETOJA_TARVITSEVAT_SIVUT = ['/myynti', '/ostohistoria'];
 // Palauttaa aina taulukon
 const taulukoksi = (data) => (Array.isArray(data) ? data : []);
 
-function Menuvalikko() {
+function Menuvalikko({ eiOikeuksia, setEiOikeuksia }) {
   const location = useLocation();
   const [anchorEl, setAnchorEl] = useState(null);
+
+  // Nollataan käyttöoikeusvirhe sivua vaihdettaessa
+  useEffect(() => {
+    setEiOikeuksia(false);
+  }, [location.pathname]);
 
   // Lipunmyynnin tiedot
   const [tapahtumat, setTapahtumat] = useState([]);
@@ -77,12 +82,7 @@ function Menuvalikko() {
       } catch (err) {
         if (err.name === 'AbortError') return;
         console.error('Tietojen haku epäonnistui:', err);
-
-        if (err.status === 403) {
-          setVirhe('EI_OIKEUKSIA');
-        } else {
-          setVirhe('Tietojen haku epäonnistui');
-        }
+        setVirhe('Tietojen haku epäonnistui');
       } finally {
         if (!ac.signal.aborted) setLataa(false);
       }
@@ -153,23 +153,23 @@ function Menuvalikko() {
 
       </Box>
 
-      <Box>
-        {virhe === 'EI_OIKEUKSIA' ? (
-          <EiOikeuksia />
-        ) : (
-          <>
-            {virhe && (
-              <Alert severity="error">
-                {virhe}
-              </Alert>
-            )}
+    <Box>
+      {eiOikeuksia ? (
+        <EiOikeuksia />
+      ) : (
+        <>
+          {virhe && (
+            <Alert severity="error">
+              {virhe}
+            </Alert>
+          )}
+        <Outlet context={{ tapahtumat, liput, lataa, virhe, navigoituTapahtuma }} />
 
-            <Outlet context={{ tapahtumat, liput, lataa, virhe, navigoituTapahtuma }} />
-          </>
-        )}
-      </Box>
-    </>
-  );
+        </>
+      )}
+    </Box>
+  </>
+);
 }
 
 export default Menuvalikko;
