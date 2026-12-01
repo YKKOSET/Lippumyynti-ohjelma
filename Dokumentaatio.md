@@ -1194,7 +1194,7 @@ Keskeisiä tietoturvaratkaisuja ovat:
 - resurssien erottelu REST-periaatteiden mukaisesti
 - mahdollisuus käyttää HTTPS-suojausta tuotantoympäristössä
 
-Nykyisessä toteutuksessa rajapinta toimii kehitysympäristössä ilman käyttäjien tunnistautumista. Tuotantokäyttöä varten järjestelmään voidaan lisätä esimerkiksi Spring Security -pohjainen käyttäjien autentikointi ja käyttöoikeuksien hallinta.
+Rajapinta on suojattu Spring Securityllä. Vain tapahtumalistaus (GET /api/tapahtumat) sekä kirjautuminen ja uloskirjautuminen (/login, /logout) ovat käytettävissä ilman kirjautumista. Kaikki muut rajapintapyynnöt vaativat kirjautumisen, ja käyttöoikeudet määräytyvät käyttäjän roolin ja osin käyttäjätunnuksen mukaan (ks. Käyttäjien tunnistautuminen ja käyttöoikeudet). Kirjautuminen on istuntopohjainen, salasanat tallennetaan BCrypt-tiivisteinä ja CSRF-suojaus on poistettu käytöstä, koska käyttöliittymä ja rajapinta ovat erillisiä sovelluksia.
 
 ---
 
@@ -1221,6 +1221,10 @@ Adminin oikeudet mahdollistavat tietojen hakemisen, uusien tietojen lisäämisen
 #### USER (tavallinen käyttäjä)
 
 USER-rooli on rajoitettu käyttäjärooli. User voi tunnistautua järjestelmään, mutta hänellä ei ole oikeutta tehdä GET-, POST- tai PUT-pyyntöjä `/api/**`-rajapintoihin.
+
+#### MYYJA (user lisäoikeuksilla)
+
+MYYJA-tunnus. Tunnuksella MYYJA on tietokannassa rooli USER. Sen lisäoikeudet (myynti ja ostohistorian katselu) eivät tule roolista vaan siitä, että SecurityConfig tarkistaa käyttäjätunnuksen nimen (ADMIN tai MYYJA). Uusi myyjä ei siis saa myyntioikeuksia pelkällä roolilla USER: oikeudet vaativat joko tunnuksen nimen MYYJA tai muutoksen SecurityConfig-luokkaan.
 
 #### Kirjautuminen Postmanilla
 
@@ -1287,10 +1291,97 @@ Automaatiotestit on toteutettu Robot Frameworkilla kansiossa `robot-tests/`. Tes
 Frontend-testit käyttävät Robot Framework Browser -kirjastoa (Playwright). Ne avaavat selaimen osoitteeseen `http://localhost:5173`, joten sekä frontend että backend täytyy käynnistää ennen testien ajoa.
 
 ### Tunnetut ongelmat
+Ohitetut testit. ApiIntegrationTest-luokassa on kolme @Disabled-merkittyä testiä ja UserDetailsServiceIMPLTest-luokassa kaksi.
+
+Oletussalasanat. Kehitystunnusten salasanat ovat samat kuin käyttäjätunnukset.
+
+
 
 ---
 
 ## Asennustiedot
+
+Järjestelmä koostuu kolmesta osasta: taustajärjestelmästä (`lipunmyynti/`, Spring Boot), käyttöliittymästä (`frontend/`, React) ja PostgreSQL-tietokannasta.
+
+### Vaatimukset
+
+| Työkalu | Käyttötarkoitus |
+|---|---|
+| Java 17 | Taustajärjestelmän ajo ja build (Dockerfile käyttää Java 17:ää) |
+| Maven | Ei tarvitse asentaa erikseen, repossa on Maven Wrapper (`mvnw`, `mvnw.cmd`) |
+| Node.js ja npm | Käyttöliittymän asennus ja ajo |
+| PostgreSQL | Tietokanta paikallisessa kehityksessä ja tuotannossa |
+| Docker (valinnainen) | Taustajärjestelmän ajo kontissa |
+| Python ja Robot Framework (valinnainen) | Automaatiotestit, ks. `robot-tests/README.md` |
+
+Yksikkö- ja integraatiotestit käyttävät H2-muistitietokantaa, joten niiden ajoon PostgreSQL:ää ei tarvita.
+
+### Tietokanta
+
+1. Luo PostgreSQL-tietokanta.
+2. Aja tietokannan luonti- ja alustusskripti `lipunmyynti/src/main/resources/schema.sql`. Skripti poistaa ensin olemassa olevat taulut (`DROP TABLE IF EXISTS`), luo ne uudelleen ja lisää testidataa sekä käyttäjät `ADMIN`, `USER` ja `MYYJA`. Älä aja sitä tietokantaan, jonka tietoja haluat säilyttää.
+3. Spring Boot ei aja `schema.sql`-tiedostoa itsestään PostgreSQL:lle oletusasetuksilla. Aja se esimerkiksi `psql`-komennolla tai ota käyttöön asetus `spring.sql.init.mode=always` omassa paikallisessa asetustiedostossasi.
+
+### Ympäristömuuttujat
+
+Tuotantoprofiili (`application-prod.properties`) lukee tietokantayhteyden ympäristömuuttujista:
+
+| Muuttuja | Kuvaus |
+|---|---|
+| `DB_HOST` | Tietokantapalvelimen osoite |
+| `DB_PORT` | Tietokannan portti |
+| `DB_NAME` | Tietokannan nimi |
+| `DB_USERNAME` | Tietokantakäyttäjä |
+| `DB_PASSWORD` | Tietokantakäyttäjän salasana |
+| `PORT` | Sovelluksen portti (oletus `8080`) |
+
+### Profiilit ja asetustiedostot
+
+`application.properties` asettaa aktiiviseksi profiiliksi `localPostgre`. Profiilin asetustiedosto `src/main/resources/application-localPostgre.properties` on lisätty `.gitignore`-tiedostoon eikä sitä ole repossa, joten jokaisen kehittäjän täytyy luoda se itse. Tiedostoon tulee vähintään tietokantayhteys, esimerkiksi:
+
+```properties
+spring.datasource.url=jdbc:postgresql://localhost:5432/<tietokannan_nimi>
+spring.datasource.username=<käyttäjä>
+spring.datasource.password=<salasana>
+spring.datasource.driver-class-name=org.postgresql.Driver
+```
+
+Tuotannossa käytetään profiilia `prod`, jonka voi ottaa käyttöön ympäristömuuttujalla `SPRING_PROFILES_ACTIVE=prod`. Profiili käyttää asetusta `spring.jpa.hibernate.ddl-auto=update`, eli Hibernate luo puuttuvat taulut itse. Käyttäjät (`users`) täytyy silti lisätä tietokantaan itse, esimerkiksi `schema.sql`:n `INSERT INTO users` -lauseella.
+
+### Taustajärjestelmän käynnistys
+
+Kansiossa `lipunmyynti`:
+
+```bash
+./mvnw spring-boot:run
+```
+
+(Windowsissa `mvnw.cmd spring-boot:run`.) Taustajärjestelmä käynnistyy osoitteeseen `http://localhost:8080`. Testit ajetaan komennolla `./mvnw test`.
+
+### Käyttöliittymän käynnistys
+
+Kansiossa `frontend`:
+
+```bash
+npm install
+npm run dev
+```
+
+Käyttöliittymä käynnistyy osoitteeseen `http://localhost:5173`. Käyttöliittymä odottaa taustajärjestelmää osoitteessa `http://localhost:8080`.
+
+### Docker
+
+Taustajärjestelmän kontti rakennetaan kansiossa `lipunmyynti` olevalla `Dockerfile`:llä. Se rakentaa sovelluksen Java 17 -kuvassa (testit ohitetaan, `-DskipTests`) ja ajaa JAR-tiedoston Java 17 JRE -kuvassa portissa 8080.
+
+```bash
+docker build -t ticketguru .
+docker run -p 8080:8080 \
+  -e SPRING_PROFILES_ACTIVE=prod \
+  -e DB_HOST=<host> -e DB_PORT=<port> -e DB_NAME=<nimi> \
+  -e DB_USERNAME=<käyttäjä> -e DB_PASSWORD=<salasana> \
+  ticketguru
+```
+
 
 <!-- Järjestelmän asennus on syytä dokumentoida kahdesta näkökulmasta:
 
@@ -1305,6 +1396,52 @@ käyttäjät tulee ohjelmistoa asentaessa määritellä (käytettävä tietokant
 käyttäjätunnus, salasana, tietokannan luonti yms.). -->
 
 ## Käynnistys- ja käyttöohje
+
+### Käynnistys
+
+1. Käynnistä PostgreSQL ja varmista, että tietokanta on alustettu (ks. [Asennustiedot](#asennustiedot)).
+2. Käynnistä taustajärjestelmä (`http://localhost:8080`).
+3. Käynnistä käyttöliittymä (`http://localhost:5173`). Vite avaa selaimen automaattisesti.
+4. Kirjaudu sisään.
+
+### Kirjautumistunnukset (kehitysympäristö)
+
+| Rooli / käyttö | Käyttäjätunnus | Salasana | Näkee ja voi |
+|---|---|---|---|
+| Ylläpitäjä | `ADMIN` | `ADMIN` | Kaikki toiminnot |
+| Lipunmyyjä | `MYYJA` | `MYYJA` | Myynti, myyntiraportti, lipun tarkastus |
+| Lipuntarkastaja | `USER` | `USER` | Lipun tarkastus ja tapahtumien selaus |
+
+Toiminto, johon käyttäjällä ei ole oikeutta, näyttää `Ei käyttöoikeuksia` -näkymän.
+
+### Tyypilliset toiminnot
+
+**Lipun myynti** (`ADMIN`, `MYYJA`)
+
+1. Valitse valikosta **Myynti**.
+2. Rajaa liput valitsemalla Tapahtuma ja Esityskerta.
+3. Lisää haluamasi liput myyntilistalle "Myy lippu" -painikkeella.
+4. Tarkista myyntilistan yhteissumma ja paina "Suorita maksu". Liput merkitään ostetuiksi ja ostotapahtuma tallentuu.
+
+**Lipun tarkistus** (`ADMIN`, `MYYJA`, `USER`)
+
+1. Valitse valikosta **Tarkistus**.
+2. Kirjoita tai liitä lipun sarjanumero (36 merkkiä). Haku tehdään automaattisesti.
+3. Jos lippu löytyy, näkyviin tulee lippukortti. Merkitse lippu käytetyksi kortin kytkimellä.
+
+**Myyntiraportti** (`ADMIN`, `MYYJA`)
+
+1. Valitse valikosta **Myyntiraportti**. Sivu näyttää tehdyt ostotapahtumat (sivun otsikko on tällä hetkellä "Ostohistoria").
+
+**Tapahtuman lisääminen** (`ADMIN`)
+
+1. Valitse valikosta **Lisää tapahtuma**.
+2. Lomakkeella voi lisätä järjestäjän, tapahtuman ja tapahtuman esityskerrat (paikka, osoite, postinumero, enimmäisosallistujamäärä ja alkuaika).
+
+**Uloskirjautuminen**
+
+- Valitse valikosta uloskirjautuminen.
+
 
 <!-- Tyypillisesti tässä riittää kertoa ohjelman käynnistykseen tarvittava URL sekä
 mahdolliset kirjautumiseen tarvittavat tunnukset. Jos järjestelmän
