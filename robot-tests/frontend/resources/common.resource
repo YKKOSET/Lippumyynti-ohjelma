@@ -3,16 +3,22 @@ Library    Browser
 
 
 *** Variables ***
-${BASE_URL}    http://localhost:5173
+${BASE_URL}             http://localhost:5173
+${TARK_URL}             http://localhost:5173/tarkistus
+${MYYN_URL}             http://localhost:5173/myynti
+${MYYRAP_URL}           http://localhost:5173/ostohistoria
+${TAPHAL_URL}           http://localhost:5173/lisaatapahtuma
+
 
 ${SIGN_IN}              role=button[name="Kirjaudu"s]
 ${LOGOUT}               role=button[name="Kirjaudu ulos"s]
 
+${MENUICON}             css=button:has([data-testid="MenuIcon"])
+${TAPBOX}               role=combobox[name="Tapahtuma"]
+${ESIBOX}               role=combobox[name="Esityskerta"]
+
 
 *** Keywords ***
-Odota etusivun latautumista
-    Wait For Elements State        text=TicketGuru       visible    timeout=30s
-
 Kirjaudu Adminina
     Fill Secret                input[type="text"]          $ADMIN_USER
     Fill Secret                input[type="password"]      $ADMIN_PASSWORD
@@ -28,3 +34,16 @@ Kirjaudu Myyjana
     Fill Secret                input[type="password"]      $MYYJA_PASSWORD
     Click                      ${SIGN_IN}
 
+Mene myyntisivulle (admin)
+    Kirjaudu Adminina
+    Wait For Elements State    text=Tapahtumat             visible
+    Click                      ${MENUICON}
+    Click                      role=menuitem[name="Myynti"]
+    Wait For Elements State    ${TAPBOX}                   visible
+
+Valitse Tapahtuma
+    [Arguments]                ${nimi}
+    Click                      ${TAPBOX}
+    Click                      role=option[name="${nimi}"]
+
+    

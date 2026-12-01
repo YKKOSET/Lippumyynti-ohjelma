@@ -70,7 +70,7 @@ Siirtyminen lipun tarkastukseen onnistuu
     Kirjaudu Adminina
     Click                             ${MENUICON}
     Click                             role=menuitem[name="Tarkistus"]
-    Get Url                           contains    ${BASE_URL}/tarkistus 
+    Get Url                           contains    ${TARK_URL} 
 
 Tapahtuman haku, myy lippu, siirry myyntisivulle tapahtuma mukana
     Kirjaudu Adminina
@@ -79,7 +79,7 @@ Tapahtuman haku, myy lippu, siirry myyntisivulle tapahtuma mukana
     Click                             text=Näytä lisää
     Click                             button.MuiButton-contained:has-text("Myy lippuja")
     # Tarkistetaan siirtyminen myynti-sivulle
-    Get Url                           contains    ${BASE_URL}/myynti
+    Get Url                           contains    ${MYYN_URL}
     # Tarkistetaan myyntisivun otsikko
     Wait For Elements State           text=Myy liput    visible    timeout=10s
     # Odotetaan, että tapahtuman pudotusvalikko ilmestyy
@@ -87,4 +87,4 @@ Tapahtuman haku, myy lippu, siirry myyntisivulle tapahtuma mukana
     # Odotetaan, että React päivittää pudotusvalikkoon oikean tapahtuman
     Get Text                          role=combobox[name="Tapahtuma"]    contains    Teatterin Aave    timeout=10s
 
-# 1.12.2026 22:250 nämä testit menevät läpi
+# 1.12.2026 22:25 nämä testit menevät läpi
