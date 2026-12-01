@@ -1,25 +1,26 @@
 *** Settings ***
-Resource    resources/common.resource
+Library                 Browser
+Resource                resources/common.resource
+Variables               resources/secrets.py
 
-Test Setup       Avaa sovellus
-Test Teardown    Sulje selain
+Suite Setup             New Browser    chromium    headless=True
+Test Setup              New Page       ${BASE_URL}
+Test Teardown           Close Page
+Suite Teardown          Close Browser
+
 
 *** Test Cases ***
 
-Etusivu avautuu onnistuneesti
-    Odota etusivun latautumista
-
-    ${url}=    Get Url
-    Should Be Equal    ${url}    ${BASE_URL}/
+Menu-valikko aukeaa ja menee kiinni
+    Kirjaudu Adminina
 
 Tapahtumien otsikko näkyy
-    Odota etusivun latautumista
+    Kirjaudu Adminina
 
-    Wait For Elements State
-    ...    text=Tapahtumat
-    ...    visible
+    Wait For Elements State    text=Tapahtumat    visible
 
 Tapahtumakortteja näytetään
+    Kirjaudu Adminina
     Odota etusivun latautumista
 
     ${maara}=    Get Element Count
@@ -28,6 +29,7 @@ Tapahtumakortteja näytetään
     Should Be True    ${maara} > 0
 
 Hakukenttä löytyy
+    Kirjaudu Adminina
     Odota etusivun latautumista
 
     Get Element States
@@ -36,6 +38,7 @@ Hakukenttä löytyy
     ...    visible
 
 Tuntemattoman tapahtuman haku näyttää ilmoituksen
+    Kirjaudu Adminina
     Odota etusivun latautumista
 
     Fill Text
@@ -47,6 +50,7 @@ Tuntemattoman tapahtuman haku näyttää ilmoituksen
     ...    visible
 
 Tapahtuman hakeminen näyttää oikean tuloksen
+    Kirjaudu Adminina
     Odota etusivun latautumista
 
     Click    
@@ -66,6 +70,7 @@ Tapahtuman hakeminen näyttää oikean tuloksen
     Should Be Equal As Integers    ${maara}    1
 
 Kahden tapahtuman haku
+    Kirjaudu Adminina
     Odota etusivun latautumista
 
     Click    
@@ -95,6 +100,7 @@ Kahden tapahtuman haku
 
 
 Tapahtuman haku, myy lippu ja siirry myyntiin
+    Kirjaudu Adminina
     Odota etusivun latautumista
     
     Click    

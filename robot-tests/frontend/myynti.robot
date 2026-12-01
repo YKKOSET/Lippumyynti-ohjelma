@@ -1,8 +1,12 @@
 *** Settings ***
-Resource    resources/common.resource
+Library                 Browser
+Resource                resources/common.resource
+Variables               resources/secrets.py
 
-Test Setup       Avaa sovellus
-Test Teardown    Sulje selain
+Suite Setup             New Browser    chromium    headless=True
+Test Setup              New Page       ${BASE_URL}
+Test Teardown           Close Page
+Suite Teardown          Close Browser
 
 *** Test Cases ***
 
