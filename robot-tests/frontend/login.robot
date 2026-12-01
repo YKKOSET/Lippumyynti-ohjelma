@@ -1,18 +1,12 @@
 *** Settings ***
 Library                 Browser
+Resource                resources/common.resource
 Variables               resources/secrets.py
 
 Suite Setup             New Browser    chromium    headless=True
 Test Setup              New Page       ${BASE_URL}
 Test Teardown           Close Page
 Suite Teardown          Close Browser
-
-
-*** Variables ***
-${BASE_URL}            http://localhost:5173
-
-${SIGN_IN}              role=button[name="Kirjaudu"s]
-${LOGOUT}               role=button[name="Kirjaudu ulos"s]
 
 
 *** Test Cases ***
@@ -55,7 +49,7 @@ Salasana puuttuu
     Click                      ${SIGN_IN}
     Get Property               input[type="password"]    validationMessage    !=    ${EMPTY}
 
-#1.12.2026 klo 11:00 nämä testit menevät läpi
+#1.12.2026 klo 11:15 nämä testit menevät läpi
 
 *** Keywords ***
 Kirjaudu
