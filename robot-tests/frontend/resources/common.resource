@@ -20,30 +20,37 @@ ${ESIBOX}               role=combobox[name="Esityskerta"]
 
 *** Keywords ***
 Kirjaudu Adminina
-    Fill Secret                input[type="text"]          $ADMIN_USER
-    Fill Secret                input[type="password"]      $ADMIN_PASSWORD
+    Fill Secret                input[type="text"]                  $ADMIN_USER
+    Fill Secret                input[type="password"]              $ADMIN_PASSWORD
     Click                      ${SIGN_IN}
 
 Kirjaudu Userina
-    Fill Secret                input[type="text"]          $USER_USER
-    Fill Secret                input[type="password"]      $USER_PASSWORD
+    Fill Secret                input[type="text"]                  $USER_USER
+    Fill Secret                input[type="password"]              $USER_PASSWORD
     Click                      ${SIGN_IN}
 
 Kirjaudu Myyjana
-    Fill Secret                input[type="text"]          $MYYJA_USER
-    Fill Secret                input[type="password"]      $MYYJA_PASSWORD
+    Fill Secret                input[type="text"]                  $MYYJA_USER
+    Fill Secret                input[type="password"]              $MYYJA_PASSWORD
     Click                      ${SIGN_IN}
 
 Mene myyntisivulle (admin)
     Kirjaudu Adminina
-    Wait For Elements State    text=Tapahtumat             visible
+    Wait For Elements State    text=Tapahtumat                     visible
     Click                      ${MENUICON}
     Click                      role=menuitem[name="Myynti"]
-    Wait For Elements State    ${TAPBOX}                   visible
+    Wait For Elements State    ${TAPBOX}                           visible
 
 Valitse Tapahtuma
     [Arguments]                ${nimi}
     Click                      ${TAPBOX}
     Click                      role=option[name="${nimi}"]
+
+Mene lipun tarkistukseen (admin)
+    Kirjaudu Adminina
+    Wait For Elements State    text=Tapahtumat                     visible
+    Click                      ${MENUICON}
+    Click                      role=menuitem[name="Tarkistus"]
+    Wait For Elements State    role=textbox[name="Sarjanumero"]    visible
 
     
