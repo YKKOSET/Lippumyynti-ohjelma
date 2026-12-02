@@ -8,14 +8,49 @@ Salminen Sini <br>
 Vastamäki Johanna <br>
 Vähäkuopus Felix
 
-## Johdanto
+## Sisällysluettelo
+
+- [Johdanto](#johdanto)
+  - [Opintojakso](#opintojakso)
+  - [Tilaaja](#tilaaja)
+  - [Toteutus- ja toimintaympäristö](#toteutus-ja-toimintaympäristö)
+  - [Lopputulos](#lopputulos)
+- [Järjestelmän määrittely](#järjestelmän-määrittely)
+  - [Käyttäjäroolit](#käyttäjäroolit)
+    - [Asiakas](#asiakas)
+    - [Lipunmyyjä](#lipunmyyjä)
+    - [Lipuntarkastaja](#lipuntarkastaja)
+    - [Tapahtumajärjestäjä](#tapahtumajärjestäjä)
+  - [Käyttäjätarinat](#käyttäjätarinat)
+  - [Käyttötapauskaavio](#käyttötapauskaavio)
+- [Käyttöliittymä](#käyttöliittymä)
+  - [Alkuperäinen suunnitelma](#alkuperäinen-suunnitelma)
+  - [Toteutunut käyttöliittymä](#toteutunut-käyttöliittymä)
+- [Tietokanta](#tietokanta)
+  - [Tietokantakaavio](#tietokantakaavio)
+  - [Tietohakemisto](#tietohakemisto)
+- [Tekninen kuvaus](#tekninen-kuvaus)
+  - [REST-rajapinnan kuvaus](#rest-rajapinnan-kuvaus)
+    - [Yleiskuvaus](#yleiskuvaus)
+    - [Arkkitehtuuri](#arkkitehtuuri)
+  - [Järjestäjärajapinta](#järjestäjärajapinta)
+  - [Tapahtumarajapinta](#tapahtumarajapinta)
+  - [Lippurajapinta](#lippurajapinta)
+  - [Ostorajapinta](#ostorajapinta)
+  - [Tietoturva ja tekniset ratkaisut](#tietoturva-ja-tekniset-ratkaisut)
+    - [Käyttäjien tunnistautuminen ja käyttöoikeudet](#käyttäjien-tunnistautuminen-ja-käyttöoikeudet)
+- [Testaus](#testaus)
+- [Asennustiedot](#asennustiedot)
+- [Käynnistys- ja käyttöohje](#käynnistys-ja-käyttöohje)
+
+# Johdanto
 
 
-### Opintojakso
+## Opintojakso
 Tämä projekti on toteutettu Haaga Helian opintojaksolle Ohjelmistoprojekti 1 - SOF005AS3A-3026 syksyllä 2026. Opintojakson tavoitteena on, että opiskelijat toimivat ohjelmistoprojektin kehitystiimin jäsenenä, toteuttavat ohjelmistorajapinnan ja tekevät yhteistyötä tilaajatahon (opettaja) kanssa. Opintojakso kestää 16 viikkoa, jonka aikana ohjelmistoprojekti kehitetään.
 
-### Tilaaja
-Projektissa tilaajana on lipputoimisto, joka tilaa tiimiltä lipunmyyntijärjestelmän (TicketGuru). Järjestelmältä halutaan mm.
+## Tilaaja
+Projektissa tilaajana on lipputoimisto, joka tilaa tiimiltä lipunmyyntijärjestelmän (TicketGuru). Järjestelmältä halutaan mm:
 * Toimisto voi määritellä itse tapahtumat
 * Tukevan eri lipputyyppejä (esim. aikuinen, lapsi, eläkeläinen) eri hinnoilla
 * Hintoja voidaan muokata ohjelmassa
@@ -25,12 +60,12 @@ Projektissa tilaajana on lipputoimisto, joka tilaa tiimiltä lipunmyyntijärjest
 * Mahdollinen verkkokauppa, jotta asiakkaat pystyvät omatoimisesti ostamaan lippuja
 
 
-### Toteutus- ja toimintaympäristö
+## Toteutus- ja toimintaympäristö
 Projektin tietokantana toimii SQL ja tietokannan käyttöliittymänä käytämme PostgreSQL:ää. Käytämme projektissa myös REST-ohjelmistorajapintaa Back end ja Front end -osien välillä. Ohjelmiston kehitettämiseen käytetään Spring Boot -sovelluskehystä. Front end tekniikkana toimii React.
 Julkaisemme lopputuloksen toimimaan verkkosivulla.
 
 
-### Lopputulos
+## Lopputulos
 Lopputuloksena projektille on tilaajan toiveiden mukainen tuote, jota voi käyttää tietokoneella.
 
 <!-- Johdantoon kirjoitetaan lyhyt, ytimekäs kuvaus siitä, mikä on projektin aihe,
@@ -43,13 +78,15 @@ tekniikoita käytetään ja mitä konkreettisesti on valmiina, kun projekti pä�
     -   Käyttöliittymäratkaisut ja teknologiat (esim. päätelaitteet: puhelin,
     täppäri, desktop)
 -->
+<br>
+<br>
 
-## Järjestelmän määrittely
+# Järjestelmän määrittely
 Järjestelmän määrittely kuvaa käyttäjän näkökulmasta järjestelmän keskeiset toiminnot. Käyttäjäroolit määrittelevät järjestelmää käyttävät ryhmät, ja käyttäjätarinat listaa erilaisia käyttötapauksia. Käyttötapauskaavio esittää keskeiset toiminteet järjestelmälle, jakaen ne käyttäjien vastuiden mukaisesti: mitä eri toiminteita eri käyttäjäryhmät järjestelmällä tekevät.
 
-### Käyttäjäroolit
+## Käyttäjäroolit
 
-#### Asiakas
+### Asiakas
 Henkilö joka voi ostaa lipun haluamaansa tapahtumaan lipiunmyyntipisteestä tai verkkokaupasta.
 
 Roolin käyttötapaukset:
@@ -60,7 +97,7 @@ Roolin käyttötapaukset:
 * Digitaalisen lipun vastaanottaminen
 * Lipun palautus/vaihto
 
-#### Lipunmyyjä
+### Lipunmyyjä
 Lipputoimiston työntekijä, joka myy ja hallinnoi lippuja asiakkaille. Järjestelmän operatiivinen käyttäjä.
 
 Roolin käyttötapaukset:
@@ -69,7 +106,7 @@ Roolin käyttötapaukset:
 * Tapahtumien ja hintojen hallinta
 * Myyntiraporttien tarkastelu
 
-#### Lipuntarkastaja
+### Lipuntarkastaja
 Tapahtuman ovella työskentelevä henkilö, joka tarkistaa asiakkaiden liput sisäänpääsyn yhteydessä.
 
 Roolin käyttötapaukset:
@@ -77,7 +114,7 @@ Roolin käyttötapaukset:
 * Lipun aitouden ja voimassaolon tarkistaminen
 * Lippujen merkitseminen käytetyiksi
 
-#### Tapahtumajärjestäjä
+### Tapahtumajärjestäjä
 Tapahtuman järjestäjä, joka on kiinnostunut oman tapahtumansa tiedoista ja myyntiraportista.
 
 Roolin käyttötapaukset:
@@ -85,16 +122,15 @@ Roolin käyttötapaukset:
 
 <br>
 
-### Käyttäjätarinat
+## Käyttäjätarinat
 
-## Vaihe 1: Perusta
+### Vaihe 1: Perusta
 
 #### Tarina 8: Tapahtuman tietojen ja hintojen hallinta
 Lipputoimiston työntekijä saa tiedon, että tapahtumajärjestäjä on muuttanut tulevan tapahtuman lippujen hintoja. Aikuisten lipun hinta nousee 20 eurosta 25 euroon ja lasten lipun hinta 10 eurosta 12 euroon. Työntekijä kirjautuu lipunmyyntijärjestelmään ja päivittää tapahtuman hinnat sekä muut tarvittavat tapahtumatiedot. Järjestelmä tallentaa muutokset, minkä jälkeen asiakkaat näkevät verkkokaupassa uudet hinnat ja järjestelmä laskee ostoksen loppusumman niiden perusteella.
 
----
 
-## Vaihe 2: Ydinvirta
+### Vaihe 2: Ydinvirta
 
 #### Tarina 7: Lipun ostaminen verkosta
 Asiakas haluaa ostaa lipun tulevana viikonloppuna järjestettävään tapahtumaan. Hän avaa lipputoimiston verkkosivut ja valitsee haluamansa tapahtuman sekä näytöksestä vapaan paikan. Asiakas valitsee aikuisten lipun, maksaa ostoksen verkkopankissa ja saa onnistuneen maksun jälkeen sähköpostiinsa vahvistuksen sekä digitaalisen lipun. Lipussa näkyvät tapahtuman tiedot ja yksilöllinen koodi, jonka hän voi näyttää puhelimestaan tapahtuman ovella. Asiakkaan ei näin tarvitse käydä lipunmyyntipisteellä tai tulostaa lippua etukäteen.
@@ -109,16 +145,13 @@ Ovella työskentelevänä henkilönä haluan lukea lipussa olevan koodin järjes
 Kaverukset Christian ja Laura haluavat mennä Teatterin Aave -esitykseen perjantaina. Perjantaina heidän saapuessaan lipunmyynnille myyjä kertoo, että päivä on loppuunmyyty eikä lippuja kyseiselle päivälle enää ole. Myyjä kertoo, että ensi viikon lauantaina on vielä paikkoja jäljellä. Kaverukset ostavat liput lauantain esitykseen jotka saavat heti tulostettuna, ja joutuvat keksimään muuta tekemistä illalleen. <br>
 Seuraavana lauantaina Christian ja Laura saapuvat ajallaan esitykseen. Ovella valvoja tarkistaa liput, ja merkitsee ne käytetyksi kavereiden mennessä sisään.
 
----
 
-## Vaihe 3: Eheys
+### Vaihe 3: Eheys
 
 #### Tarina 5: Tungos ja tuplaliput
 Lipputoimisto sai ison tapahtumajärjestäjän asiakkaakseen. Tapahtuman suosio yllätti ja liput myytiin hetkessä loppuun. Ongelmaksi koitui, ettei myydyt liput päivittyneet reaaliajassa eri lipunmyyntipisteisiin, jolloin tapahtumaan myytiin liikaa lippuja. Seurauksena tilojen enimmäismäärä ylittyi. Tapahtuma sai huonoa palautetta tungoksesta, josta seurasi muitakin käytännön ongelmia. Lisäksi asiakkaille oli tulostunut tuplalippuja samoilla sarjanumeroilla. Osa asiakkaista ei päässyt paikalle ja he myivät alkuperäisiä lippujaan yksityisesti eteenpäin ennen tapahtumaa. Tapahtumapäivänä ovella oli paljon selvittelyä, oliko eteenpäin myydyt liput väärennettyjä vai alkuperäisiä ”tuplalippuja”. Tämä hidasti kaikkien sisäänpääsyä sekä lisäsi pahaa mieltä ja mainehaittaa lipputoimistolle.
 
----
-
-## Vaihe 4: Tuki
+### Vaihe 4: Tuki
 
 #### Tarina 9: Aiemman ostoksen etsiminen
 Lipunmyyjä saa asiakkaalta kyselyn aikaisemmin ostetusta lipusta. Asiakas ei löydä lippuaan eikä muista, milloin ostos on tehty. Lipunmyyjä etsii järjestelmästä asiakkaan ostoksen esim. tietyn tapahtuman ostotietojen perusteella. Järjestelmä näyttää löydetyn ostoksen tiedot, jolloin myyjä voi tarkistaa lipun tilanteen ja tarvittaessa auttaa asiakasta.
@@ -126,9 +159,8 @@ Lipunmyyjä saa asiakkaalta kyselyn aikaisemmin ostetusta lipusta. Asiakas ei l�
 #### Tarina 6: Peruutusoikeus
 Asiakas on ostanut lipun tapahtumaan Syysyö Sastamalassa. Alkusyksystä hän kuitenkin loukkaantuu tapaturmaisesti. Saattajan avustamana sekä raajat kipsattuna hän lähtee käymään lipunmyyntipisteellä, koska he eivät löydä mahdollisuutta asioida netin kautta, eikä puhelimitsekaan oikein osattu auttaa, että mitä lipun kanssa voisi nyt tehdä. Asiakas näyttää lipunmyyntipisteellä lääkärintodistuksen sekä ostamansa paperisen lipun. Hän toivoisi, että saisi lippua vastaan rahat takaisin taikka vaihtaa lipun toiseen, myöhemmin tulevaan tapahtumaan. Lipunmyyntipisteellä henkilökunta ei oikein tiedä miten lipun kanssa kuuluisi toimia, kun ei ole lipunmyyntijärjestelmääkään, jonne voisi kirjata lipun palautuneeksi. Lopulta he ottavat lipun kuitenkin takaisin myyntiin ja antavat samanhintaisen, tulevan tapahtuman lipun tilalle. He pahoittelevat, että asiakas joutui asian vuoksi tulemaan fyysisesti paikan päälle. Asiakas on tyytyväinen, että asia hoitui parhain päin, mutta olisi halunnut mieluummin asioida verkossa.
 
----
 
-## Vaihe 5: Raportointi
+### Vaihe 5: Raportointi
 
 #### Tarina 10: Tapahtuman tietojen seuranta
 Tapahtumajärjestäjä haluaa nähdä, kuinka paljon tapahtumaan on vielä vapaita paikkoja ja kuinka monta lippua on jo myyty. Hän pääsee katsomaan näitä tilastoja tapahtumajärjestäjälle jaetun linkin kautta. Linkin kautta avautuu näkymä järjestelmän tietoihin kyseisestä tapahtumasta ja siihen liittyvistä tilastoista. Tapahtumajärjestäjä on tyytyväinen toiminnallisuuteen, koska hän pääsee tutkimaan ajankohtaista dataa.
@@ -137,7 +169,7 @@ Tapahtumajärjestäjä haluaa nähdä, kuinka paljon tapahtumaan on vielä vapai
 Erään tapahtumahallin omistaja pohtii, kannattaako Kuukauden Kirja -tapahtumaa järjestää enää. Päätöksensä tueksi hän haluaa tietää, kuinka monta kävijää edellisessä tapahtumassa on ollut ja kuinka paljon tapahtuma on tienannut, jotta voi verrata niitä tapahtuman järjestämisestä aiheutuviin kuluihin. <br>
 Omistaja ottaa yhteyttä lipputoimistoon jonka kautta liput myydään ja tahtoo tietää tapahtuman tilastot. Lipputoimiston työntekijä selvittää järjestelmästään Kuukauden kirja -tapahtumaan myytyjen lippujen myyntiraportin ja osaa kertoa, että tapahtumaan ostettiin 314 aikuisten lippua ja 42 lasten lippua. Näin ollen tuottoja oli yhteensä 4020 euroa. Tämän perusteella omistaja voi pohtia, kannattaako tapahtumaa enää järjestää vai olisiko mahdollista lisätä tapahtuman houkuttelevuutta.
 
-### Käyttötapauskaavio
+## Käyttötapauskaavio
 
 ![Käyttötapauskaavio](./kuvat/kayttotapauskaavio.png)
 
@@ -156,40 +188,48 @@ tietoa ja keskittyä siihen.  -->
 
  
 
-## Käyttöliittymä
+# Käyttöliittymä
 
-### Alkuperäinen suunnitelma
+## Alkuperäinen suunnitelma
 
 ![Käyttöliittymäkaavio](./kuvat/kayttoliittyma.png)
 
 
-### Toteutunut käyttöliittymä
+## Toteutunut käyttöliittymä
 
 Käyttöliittymä on toteutettu React-sovelluksena (Vite, React Router ja MUI-komponenttikirjasto). Se kommunikoi taustajärjestelmän REST-rajapinnan kanssa Basic-tunnistautumisella. Tunnukset luetaan ympäristömuuttujista `VITE_LIPPU_USER` ja `VITE_LIPPU_PASSWORD`.
 
-Näkymät ja siirtymät:
+### Näkymät ja siirtymät:
 
-```text
-              Valikko (hampurilaisvalikko, TicketGuru)
+<!-- ```text
+              Kirjautumissivu
+                  |
+              Etusivu (hampurilaisvalikosta, TicketGuru)
                   │
-   ┌──────────────┼───────────────┐
-   ▼              ▼               ▼
-Etusivu (/)   Myynti (/myynti)  Tarkistus (/tarkistus)
+   ┌──────────────┼───────────────┐──────────┐
+   ▼              ▼               ▼          ▼
+Etusivu (/)   Myynti (/myynti)  Tarkistus (/tarkistus) 
    │              ▲
    └─ "Myy lippuja" (valitun tapahtuman tiedot mukana)
 
 Tuntematon osoite → Virhe-näkymä
-```
+``` -->
 
-#### Valikko
+![Näytöt](./kuvat/nakymat_ja_siirtymat.png)
+
+
+### Valikko
 
 Sivun yläreunassa on palkki, jossa on TicketGuru-nimi ja hampurilaisvalikko. Valikosta pääsee näkymiin Etusivu, Tarkistus ja Myynti.
 
-#### Etusivu (`/`)
+### Kirjautuminen (`/*`)
+Sovellusta ei pääse käyttämään, ellei ole kirjautunut sisään. Mikään verkko-osoite ei toimi, vaan käyttäjälle näytetään kirjautumisnäkymä kunnes käyttäjä on kirjautunut sisään. Tämän jälkeen käyttäjä ohjataan siihen verkko-osoitteeseen jossa hän oli.
+
+### Etusivu (`/`)
 
 Etusivulla listataan kaikki tapahtumat tapahtumakortteina. Kortissa näkyvät tapahtuman tulevat esityskerrat (aika, paikka, osoite, postinumero ja enimmäisosallistujamäärä). Hakukenttä "Hae tapahtumaa nimellä" suodattaa tapahtumia kirjoittaessa. Jos hakua vastaavia tapahtumia ei ole, näytetään teksti "Ei tapahtumia.".
 
-#### Myynti (`/myynti`)
+### Myynti (`/myynti`)
 
 Myyntinäkymä lippujen myyntiin:
 
@@ -201,7 +241,7 @@ Myyntinäkymä lippujen myyntiin:
 - "Osto historia" avaa ikkunan, jossa listataan tehdyt ostotapahtumat (`GET /api/ostot`).
 - "Palauta kaikki ostamattomiksi" palauttaa kaikki ladatut ostetut liput takaisin myyntiin (`PATCH /api/liput/{id}/ostamaton`). Toiminto kysyy ensin vahvistuksen.
 
-#### Tarkistus (`/tarkistus`)
+### Tarkistus (`/tarkistus`)
 
 Tarkistusnäkymä on lipuntarkastajan työkalu ovella. Käyttäjä kirjoittaa tai liittää lipun sarjanumeron (36 merkkiä, UUID) hakukenttään, ja haku tehdään automaattisesti, kun sarjanumero on täysi.
 
@@ -209,19 +249,32 @@ Tarkistusnäkymä on lipuntarkastajan työkalu ovella. Käyttäjä kirjoittaa ta
 - Jos lippua ei löydy, näytetään "Lippua ei löytynyt". Muu virhe näytetään tekstillä "Haku epäonnistui".
 - Lippukortin kytkimellä lippu merkitään käytetyksi (punainen, KÄYTETTY) tai käyttämättömäksi (vihreä, KÄYTTÄMÄTÖN). Muutos tallentuu heti rajapintaan (`PATCH /api/liput/{id}/kaytetty` tai `/kayttamaton`) ja onnistumisesta näytetään ilmoitus "Tiedot tallennettu!". Jos tallennus epäonnistuu, kytkin palautuu edelliseen tilaan ja näytetään virheilmoitus.
 
-#### Virhenäkymä
+### Myyntiraportti (`/myyntiraportti`)
+Myyntiraportti näyttää myyntihistorian tapahtumakohtaisesti. Jokaisen tapahtuman alla on eritelty myyntitapahtuman ajankohta, kokonaismyyntihinta ja myytyjen lippujen määrä lippukategorioittain. Lisäksi raportissa on nähtävillä myös myytyjen lippujen sarjanumerot.
+
+### Lisää tapahtuma (`/lisaatapahtuma`)
+Avaa lomakkeen, jolla tapahtumia voi tallentaa tietokantaan. Tapahtumaa tallennettaessa voidaan antaa:
+<ol>
+<li> Järjestäjän tiedot <br>
+Järjestäjän tietojen antaminen on vapaaehtoista. Järjestäjän tiedot voidaan hakea joko valmiina tietokannassa olevien järjestäjien perusteella ("valitse järjestäjä") tai luoda uuden järjestäjän ("luo uusi järjestäjä" -painike).
+<li> Tapahtuman tiedot <br>
+Valitsemalla olemassa oleva tapahtuma pääsee lisäämään valitulle tapahtumalle uusia esityskertoja. Valitsemalla "luo uusi tapahtuma" annetaan uudelle tapahtumalle nimi.
+<li> Esityskerrat <br>
+Esityskerralle annetaan paikka, katuosoite, postinumero, postitoimipaikka, maksimiosallistujat ja alkuaika. Näistä vain alkuaika on pakollinen esityskerran lisäämiseksi tietokantaan. Painamalla painiketta "lisää esityskerta" tietokantaan voidaan tallettaa kerralla tapahtumalle useampi esityskerta.
+</ol>
+
+### Virhenäkymä
 
 Jos käyttäjä siirtyy osoitteeseen, jota ei ole, näytetään teksti "Kyseistä sivua ei ole".
 
------
+<br>
 
-## Tietokanta
-
-### Tietokantakaavio
+# Tietokanta
+## Tietokantakaavio
 
 ![Relaatiomalli](./kuvat/relaatiomalli_090926.png)
 
-### Tietohakemisto
+## Tietohakemisto
 
 > ### _Lipputyyppi_
 > _Lipputyyppi-taulu sisältää eri lipputyypit, kuten peruslippu, eläkeläinen, lastenlippu, opiskelija... Yhdellä lipulla voi olla vain yksi lipputyyppi, mutta yhdellä lipputyypillä voi olla monta eri lippua._
@@ -343,11 +396,14 @@ attribuuttien (kentät/sarakkeet) listausta ja lyhyttä kuvausta esim. tähän t
 > avatar | int FK | Tilin avatar, viittaus [avatar](#Avatar)-tauluun
 > kayttaja | int FK | Viittaus käyttäjään [käyttäjä](#Kayttaja)-taulussa -->
 
-## Tekninen kuvaus
+<br>
+<br>
 
-### REST-rajapinnan kuvaus
+# Tekninen kuvaus
 
-## Yleiskuvaus
+## REST-rajapinnan kuvaus
+
+### Yleiskuvaus
 
 TicketGuru-järjestelmän REST-rajapinta on toteutettu Java-ohjelmointikielellä käyttäen Spring Boot -sovelluskehystä. Rajapinnan tehtävänä on tarjota käyttöliittymälle ja mahdollisille ulkoisille järjestelmille pääsy tapahtuma- ja järjestäjätietoihin HTTP-protokollan välityksellä.
 
@@ -355,7 +411,7 @@ Rajapinta noudattaa REST-arkkitehtuurityyliä, jossa resurssit esitetään URL-o
 
 Tietojen tallennus toteutetaan SQL-tietokantaan Spring Data JPA -kirjaston avulla. Controller-luokat vastaanottavat HTTP-pyynnöt ja välittävät tietokantaoperaatiot repository-kerrokselle.
 
-## Arkkitehtuuri
+### Arkkitehtuuri
 
 ```text
 Käyttäjä / selain
@@ -380,9 +436,9 @@ Rajapinnan toteutuksessa käytetään seuraavia teknologioita:
 
 ---
 
-# Järjestäjärajapinta
+### Järjestäjärajapinta
 
-## Perusosoite
+#### Perusosoite
 
 ```http
 /ticketguru/jarjestajat
@@ -392,17 +448,17 @@ Järjestäjärajapinnan avulla voidaan hakea, lisätä ja yksittäistapauksissa 
 
 ---
 
-## Hae kaikki järjestäjät
+#### Hae kaikki järjestäjät
 
 Palauttaa kaikki järjestelmään tallennetut järjestäjät.
 
-### Pyyntö
+##### **Pyyntö**
 
 ```http
 GET /ticketguru/jarjestajat
 ```
 
-### Esimerkkivastaus
+##### **Esimerkkivastaus**
 
 ```json
 [
@@ -427,7 +483,7 @@ GET /ticketguru/jarjestajat
 ]
 ```
 
-### Toteutus
+##### **Toteutus**
 
 ```java
 @GetMapping
@@ -435,24 +491,23 @@ public List<Jarjestaja> getAlljarjestajat()
 ```
 
 ---
-
-## Hae yksittäinen järjestäjä
+#### Hae yksittäinen järjestäjä
 
 Palauttaa yhden järjestäjän tunnisteen perusteella.
 
-### Pyyntö
+##### **Pyyntö**
 
 ```http
 GET /ticketguru/jarjestajat/{id}
 ```
 
-### Esimerkki
+##### **Esimerkki**
 
 ```http
 GET /ticketguru/jarjestajat/1
 ```
 
-### Esimerkkivastaus
+##### **Esimerkkivastaus**
 
 ```json
 {
@@ -463,19 +518,21 @@ GET /ticketguru/jarjestajat/1
 }
 ```
 
+<br>
+
 ---
 
-## Lisää uusi järjestäjä
+#### Lisää uusi järjestäjä
 
 Tallentaa uuden järjestäjän tietokantaan.
 
-### Pyyntö
+##### **Pyyntö**
 
 ```http
 POST /ticketguru/jarjestajat
 ```
 
-### Pyynnön sisältö
+##### **Pyynnön sisältö**
 
 ```json
 {
@@ -483,7 +540,7 @@ POST /ticketguru/jarjestajat
 }
 ```
 
-### Esimerkkivastaus
+##### **Esimerkkivastaus**
 
 ```json
 {
@@ -492,7 +549,7 @@ POST /ticketguru/jarjestajat
 }
 ```
 
-### Toteutus
+##### **Toteutus**
 
 ```java
 @PostMapping
@@ -500,11 +557,13 @@ public Jarjestaja addJarjestaja(
         @RequestBody Jarjestaja uusiJarjestaja)
 ```
 
+<br>
+
 ---
 
-# Tapahtumarajapinta
+### Tapahtumarajapinta
 
-## Perusosoite
+#### Perusosoite
 
 ```http
 /ticketguru/tapahtumat
@@ -514,17 +573,17 @@ Tapahtumarajapinta tarjoaa toiminnot tapahtumien hakemiseen, päivittämiseen ja
 
 ---
 
-## Hae kaikki tapahtumat
+#### Hae kaikki tapahtumat
 
 Palauttaa kaikki tietokannassa olevat tapahtumat.
 
-### Pyyntö
+##### **Pyyntö**
 
 ```http
 GET /ticketguru/tapahtumat
 ```
 
-### Esimerkkivastaus
+##### **Esimerkkivastaus**
 
 ```json
 [
@@ -549,32 +608,31 @@ GET /ticketguru/tapahtumat
 ]
 ```
 
-### Toteutus
+##### **Toteutus**
 
 ```java
 @GetMapping
 public List<Tapahtuma> getAllTapahtumat()
 ```
 
----
 
-## Hae yksittäinen tapahtuma
+#### Hae yksittäinen tapahtuma
 
 Palauttaa yhden tapahtuman tunnisteen perusteella.
 
-### Pyyntö
+##### **Pyyntö**
 
 ```http
 GET /ticketguru/tapahtumat/{id}
 ```
 
-### Esimerkki
+##### **Esimerkki**
 
 ```http
 GET /ticketguru/tapahtumat/1
 ```
 
-### Esimerkkivastaus
+##### **Esimerkkivastaus**
 
 ```json
 {
@@ -584,26 +642,27 @@ GET /ticketguru/tapahtumat/1
   "jarjestaja": null
 }
 ```
+<br>
 
 ---
 
-## Hae tapahtuman kaikki liput
+#### Hae tapahtuman kaikki liput
 
 Palauttaa tapahtuman kaikki liput ryhmiteltynä esityskerroittain. Vastaus on JSON-olio, jossa avaimena on esityskerran id ja arvona kyseisen esityskerran liput.
 
-### Pyyntö
+##### **Pyyntö**
 
 ```http
 GET /api/tapahtumat/{id}/liput
 ```
 
-### Esimerkki
+##### **Esimerkki**
 
 ```http
 GET /api/tapahtumat/2/liput
 ```
 
-### Esimerkkivastaus
+##### **Esimerkkivastaus**
 
 ```json
 {
@@ -623,32 +682,34 @@ GET /api/tapahtumat/2/liput
 
 Jos tapahtumaa ei löydy annetulla tunnisteella, vastaus on tyhjä (`null`).
 
-### Toteutus
+##### **Toteutus**
 
 ```java
 @GetMapping("/{id}/liput")
 public Map<Long, List<Lippu>> getLiputByTapahtuma(@PathVariable Long id)
 ```
 
+<br>
+
 ---
 
-## Hae esityskerran kaikki liput
+#### Hae esityskerran kaikki liput
 
 Palauttaa yhden tapahtuman yhden esityskerran kaikki liput listana. Käyttöliittymän myyntinäkymä hakee liput tällä rajapinnalla jokaiselle esityskerralle.
 
-### Pyyntö
+##### **Pyyntö**
 
 ```http
 GET /api/tapahtumat/{tapahtumaId}/{esityskertaId}/liput
 ```
 
-### Esimerkki
+##### **Esimerkki**
 
 ```http
 GET /api/tapahtumat/2/4/liput
 ```
 
-### Esimerkkivastaus
+##### **Esimerkkivastaus**
 
 ```json
 [
@@ -665,7 +726,7 @@ GET /api/tapahtumat/2/4/liput
 
 Lippu palautetaan vain, jos esityskerta kuuluu annettuun tapahtumaan. Muussa tapauksessa palautetaan tyhjä lista.
 
-### Toteutus
+##### **Toteutus**
 
 ```java
 @GetMapping("/{tapahtumaId}/{esityskertaId}/liput")
@@ -673,26 +734,27 @@ public List<Lippu> getLiputByEsityskerta(
         @PathVariable Long tapahtumaId,
         @PathVariable Long esityskertaId)
 ```
+<br>
 
 -----
 
-## Päivitä tapahtuma
+#### Päivitä tapahtuma
 
 Päivittää olemassa olevan tapahtuman tiedot.
 
-### Pyyntö
+##### **Pyyntö**
 
 ```http
 PUT /ticketguru/tapahtumat/{id}
 ```
 
-### Esimerkki
+##### **Esimerkki**
 
 ```http
 PUT /ticketguru/tapahtumat/1
 ```
 
-### Pyynnön sisältö
+##### **Pyynnön sisältö**
 
 ```json
 {
@@ -700,7 +762,7 @@ PUT /ticketguru/tapahtumat/1
 }
 ```
 
-### Esimerkkivastaus
+##### **Esimerkkivastaus**
 
 ```json
 {
@@ -709,7 +771,7 @@ PUT /ticketguru/tapahtumat/1
 }
 ```
 
-### Toteutus
+##### **Toteutus**
 
 ```java
 @PutMapping("/{id}")
@@ -720,23 +782,23 @@ public Tapahtuma updateTapahtuma(
 
 ---
 
-## Poista tapahtuma
+#### Poista tapahtuma
 
 Poistaa tapahtuman tietokannasta.
 
-### Pyyntö
+##### **Pyyntö**
 
 ```http
 DELETE /ticketguru/tapahtumat/{id}
 ```
 
-### Esimerkki
+##### **Esimerkki**
 
 ```http
 DELETE /ticketguru/tapahtumat/1
 ```
 
-### Esimerkkivastaus
+##### **Esimerkkivastaus**
 
 Poistamisen jälkeen palvelu palauttaa päivitetyn tapahtumalistan.
 
@@ -749,19 +811,20 @@ Poistamisen jälkeen palvelu palauttaa päivitetyn tapahtumalistan.
 ]
 ```
 
-### Toteutus
+##### **Toteutus**
 
 ```java
 @DeleteMapping("/{id}")
 public List<Tapahtuma> deleteTapahtuma(
         @PathVariable Long id)
 ```
+<br>
 
 ---
 
-# Lippurajapinta
+### Lippurajapinta
 
-## Perusosoite
+#### Perusosoite
 
 ```http
 /api/liput
@@ -769,11 +832,11 @@ public List<Tapahtuma> deleteTapahtuma(
 
 Lippurajapinnan avulla saadaan lisättyä ja muokattua lippuja tietokannassa
 
-## Hae lippu
+#### Hae lippu
 ```http
 GET /api/liput
 ```
-### Sisältö
+##### **Sisältö**
 
 ```json
 {
@@ -800,17 +863,17 @@ GET /api/liput
 }
 ```
 alareunassa oleva id voidaan lisätä osoitteeseen jolla saadaan tämä yksittäinen lippu haettua: ```api/liput/5bc04a8b-c2ee-4337-95f8-ac9846fe3151```
-## Lisää uusi lippu
+#### Lisää uusi lippu
 
 Tallentaa uuden lipun tietokantaan
 
-### Pyyntö
+##### **Pyyntö**
 
 ```http
 POST /api/liput
 ```
 
-### Pyynnön sisältö
+##### **Pyynnön sisältö**
 
 ```json
 {
@@ -821,7 +884,7 @@ POST /api/liput
 }
 ```
 
-### Esimerkkivastaus
+##### **Esimerkkivastaus**
 
 ```json
 {
@@ -833,31 +896,29 @@ POST /api/liput
 }
 ```
 
-### Toteutus
+##### **Toteutus**
 
 ​```java
 @PostMapping
 public Lippu lisaaLippu(@RequestBody Lippu uusiLippu)
 ​```
 
----
-
-## Muokkaa lippua
+#### Muokkaa lippua
 
 Päivittää olemassa olevan lipun tiedot
 
-### Pyyntö
+##### **Pyyntö**
 
 ```http
 PUT /api/liput/{id}
 ```
-### Esimerkki
+##### **Esimerkki**
 
 ```http
 PUT /api/liput/1
 ```
 
-### Pyynnön sisältö
+##### **Pyynnön sisältö**
 
 ```json
 {
@@ -867,7 +928,7 @@ PUT /api/liput/1
   "kaytetty_": true
 }
 ```
-### Esimerkkivastaus
+##### **Esimerkkivastaus**
 
 ```json
 {
@@ -878,7 +939,7 @@ PUT /api/liput/1
   "kaytetty_": true
 }
 ```
-### Toteutus
+##### **Toteutus**
 
 ```java 
 @PutMapping("/{id}")
@@ -887,9 +948,14 @@ public Lippu muokkaaLippua(
   @RequestBody Lippu paivitetty
 )
 ```
-## Merkitse lippu käytetyksi/käyttämättömäksi
 
-### Pyyntö 
+<br>
+
+---
+
+#### Merkitse lippu käytetyksi/käyttämättömäksi
+
+##### **Pyyntö**
 Lippu merkitään käytetyksi
 ```http
 PATCH /api/liput/{id}/kaytetty
@@ -902,7 +968,7 @@ PATCH /api/liput/{id}/kayttamaton
 ```
 {id} = lipun UUID
 
-### Esimerkki: muutetaan lippu käyttämättömäksi
+##### **Esimerkki: muutetaan lippu käyttämättömäksi**
 ```diff
 {
   "esityskerta": {
@@ -927,11 +993,13 @@ PATCH /api/liput/{id}/kayttamaton
   "id": "5bc04a8b-c2ee-4337-95f8-ac9846fe3151" //Lipun UUID 
 }
 ```
+<br>
+
 ---
 
-# Ostorajapinta
+### Ostorajapinta
 
-## Perusosoite
+#### Perusosoite
 
 ```http
 /api/ostot
@@ -939,17 +1007,17 @@ PATCH /api/liput/{id}/kayttamaton
 
 Ostorajapinnan avulla voidaan lisätä, hakea, muokata ja poistaa ostotapahtumia tietokannasta. Ostotapahtuma sisältää ostoajan, ostoksen kokonaishinnan sekä mahdollisen asiakkaan. Ostokseen voi liittyä useampi ostorivi.
 
-## Lisää uusi osto
+#### Lisää uusi osto
 
 Tallentaa uuden ostotapahtuman tietokantaan.
 
-### Pyyntö
+##### **Pyyntö**
 
 ```http
 POST /api/ostot
 ```
 
-### Pyynnön sisältö
+##### **Pyynnön sisältö**
 
 ```json
 {
@@ -963,7 +1031,7 @@ POST /api/ostot
 
 Asiakas ei ole pakollinen tieto, joten osto voidaan tallentaa myös ilman asiakasta.
 
-### Esimerkkivastaus
+##### **Esimerkkivastaus**
 
 ```json
 {
@@ -976,26 +1044,28 @@ Asiakas ei ole pakollinen tieto, joten osto voidaan tallentaa myös ilman asiaka
 }
 ```
 
-### Toteutus
+##### **Toteutus**
 
 ```java
 @PostMapping
 public Osto addOsto(@RequestBody Osto osto)
 ```
 
+<br>
+
 ---
 
-## Hae kaikki ostot
+#### Hae kaikki ostot
 
 Hakee kaikki järjestelmään tallennetut ostotapahtumat.
 
-### Pyyntö
+##### **Pyyntö**
 
 ```http
 GET /api/ostot
 ```
 
-### Esimerkkivastaus
+##### **Esimerkkivastaus**
 
 ```json
 [
@@ -1016,7 +1086,7 @@ GET /api/ostot
 ]
 ```
 
-### Toteutus
+##### **Toteutus**
 
 ```java
 @GetMapping
@@ -1025,23 +1095,23 @@ public List<Osto> getAllOstot()
 
 ---
 
-## Hae yksittäinen osto
+#### Hae yksittäinen osto
 
 Hakee yhden ostotapahtuman sen tunnisteen perusteella.
 
-### Pyyntö
+##### **Pyyntö**
 
 ```http
 GET /api/ostot/{id}
 ```
 
-### Esimerkki
+##### **Esimerkki**
 
 ```http
 GET /api/ostot/1
 ```
 
-### Esimerkkivastaus
+##### **Esimerkkivastaus**
 
 ```json
 {
@@ -1056,32 +1126,33 @@ GET /api/ostot/1
 
 Jos annetulla tunnisteella ei löydy ostotapahtumaa, palautetaan virhe `Ostotapahtumaa ei löytynyt`.
 
-### Toteutus
+##### **Toteutus**
 
 ```java
 @GetMapping("/{id}")
 public Osto getOstoById(@PathVariable Long id)
 ```
+<br>
 
 ---
 
-## Muokkaa ostoa
+#### Muokkaa ostoa
 
 Päivittää olemassa olevan ostotapahtuman tiedot.
 
-### Pyyntö
+##### **Pyyntö**
 
 ```http
 PUT /api/ostot/{id}
 ```
 
-### Esimerkki
+##### **Esimerkki**
 
 ```http
 PUT /api/ostot/1
 ```
 
-### Pyynnön sisältö
+##### **Pyynnön sisältö**
 
 ```json
 {
@@ -1093,7 +1164,7 @@ PUT /api/ostot/1
 }
 ```
 
-### Esimerkkivastaus
+##### **Esimerkkivastaus**
 
 ```json
 {
@@ -1108,7 +1179,7 @@ PUT /api/ostot/1
 
 Jos muokattavaa ostoa ei löydy annetulla tunnisteella, palautetaan virhe `Ostotapahtumaa ei löytynyt`.
 
-### Toteutus
+##### **Toteutus**
 
 ```java
 @PutMapping("/{id}")
@@ -1120,17 +1191,17 @@ public Osto updateOsto(
 
 ---
 
-## Poista osto
+#### Poista osto
 
 Poistaa ostotapahtuman tietokannasta annetun tunnisteen perusteella.
 
-### Pyyntö
+##### **Pyyntö**
 
 ```http
 DELETE /api/ostot/{id}
 ```
 
-### Esimerkki
+##### **Esimerkki**
 
 ```http
 DELETE /api/ostot/1
@@ -1138,20 +1209,19 @@ DELETE /api/ostot/1
 
 Poiston jälkeen rajapinta palauttaa tietokannassa jäljellä olevat ostotapahtumat.
 
-
-
-
-### Toteutus
+##### **Toteutus**
 
 ```java
 @DeleteMapping("/{id}")
 public List<Osto> deleteOsto(@PathVariable Long id)
 ```
 
+<br>
+<br>
+<br>
+<br>
 
----
-
-# Sekvenssikaavio: uuden järjestäjän lisääminen
+## Sekvenssikaavio: uuden järjestäjän lisääminen
 
 ```text
 Käyttäjä
@@ -1177,9 +1247,9 @@ JarjestajaRestController
 Käyttäjä
 ```
 
----
+<br>
 
-# Tietoturva ja tekniset ratkaisut
+## Tietoturva ja tekniset ratkaisut
 
 REST-rajapinta hyödyntää Spring Bootin annotaatiopohjaista ohjelmointimallia, joka mahdollistaa selkeän controller-rakenteen ja HTTP-pyyntöjen käsittelyn. Tietokantakerros on toteutettu Spring Data JPA:n repository-rajapintojen avulla.
 
@@ -1198,7 +1268,7 @@ Rajapinta on suojattu Spring Securityllä. Vain tapahtumalistaus (GET /api/tapah
 
 ---
 
-# Käyttäjien tunnistautuminen ja käyttöoikeudet
+### Käyttäjien tunnistautuminen ja käyttöoikeudet
 
 Käyttöoikeuksien tarkoituksena on rajata, mitä tietoja käyttäjä voi tarkastella ja mitä toimintoja hän voi suorittaa. Käyttäjien tunnistautuminen ja käyttöoikeuksien hallinta on toteutettu Spring Securityn avulla.
 
@@ -1206,7 +1276,7 @@ Kehitysympäristössä alustetaan testikäyttäjät `ADMIN` ja `USER`. Molempien
 
 Jokaisella järjestelmän käyttäjällä on käyttäjätunnus, salasana ja rooli. Salasanat tallennetaan tietokantaan BCryptillä muodostettuina tiivisteinä, eli niitä ei tallenneta tietokantaan selväkielisinä.
 
-## Käyttöoikeuksien tarkistus
+### Käyttöoikeuksien tarkistus
 
 Käyttöoikeudet määritellään SecurityConfig-luokassa. Käyttäjän rooli tarkistetaan Spring Securityn hasAuthority-määrityksillä.
 
@@ -1226,7 +1296,7 @@ USER-rooli on rajoitettu käyttäjärooli. User voi tunnistautua järjestelmää
 
 MYYJA-tunnus. Tunnuksella MYYJA on tietokannassa rooli USER. Sen lisäoikeudet (myynti ja ostohistorian katselu) eivät tule roolista vaan siitä, että SecurityConfig tarkistaa käyttäjätunnuksen nimen (ADMIN tai MYYJA). Uusi myyjä ei siis saa myyntioikeuksia pelkällä roolilla USER: oikeudet vaativat joko tunnuksen nimen MYYJA tai muutoksen SecurityConfig-luokkaan.
 
-#### Kirjautuminen Postmanilla
+### Kirjautuminen Postmanilla
 
 REST-rajapintaan kirjaudutaan Postmanissa seuraavasti:
 
@@ -1238,13 +1308,13 @@ REST-rajapintaan kirjaudutaan Postmanissa seuraavasti:
 4. Syötetään käyttäjätunnus ja salasana.
 5. Lähetetään pyyntö.
 
----
+<br>
 
-## Testaus
+# Testaus
 
 Ohjelmiston toimintaa varmistetaan JUnit-yksikkötesteillä, integraatiotesteillä ja Robot Frameworkilla toteutetuilla automaatiotesteillä.
 
-### JUnit-testit (yksikkötestit)
+## JUnit-testit (yksikkötestit)
 
 Yksikkötestien tekoon käytetään JUnitia ja Mock -olioita. Testit sijaitsevat kansiossa `lipunmyynti/src/test/java/lipunmyynti/ticketguru/`.
 
@@ -1258,7 +1328,7 @@ Yksikkötestien tekoon käytetään JUnitia ja Mock -olioita. Testit sijaitsevat
 | `QrCodeServiceTest` | QR-koodin muodostus PNG-kuvaksi ja kuvan koko | 2 |
 | `UserDetailsServiceIMPLTest` | Käyttäjän lataus ja rooli oikeutena | 2 (1 ohitettu) |
 
-### Integraatiotestit
+## Integraatiotestit
 
 Integraatiotestit käynnistävät oikean Spring-kontekstin ja käyttävät H2-muistitietokantaa sekä MockMvc:tä. Niillä varmistetaan, että kontrollerit, repositoryt, validointi ja tietoturvasäännöt toimivat yhdessä. Jokainen testi ajetaan transaktiossa, joten testidata ei jää tietokantaan.
 
@@ -1277,7 +1347,7 @@ JUnit- ja integraatiotestit ajetaan kansiossa `lipunmyynti`:
 ./mvnw test
 ```
 
-### Automaatiotestit (Robot Framework)
+## Automaatiotestit (Robot Framework)
 
 Automaatiotestit on toteutettu Robot Frameworkilla kansiossa `robot-tests/`. Testit vaativat käynnissä olevan sovelluksen. Asennus- ja ajo-ohjeet ovat tiedostossa `robot-tests/README.md`.
 
@@ -1296,14 +1366,13 @@ Ohitetut testit. ApiIntegrationTest-luokassa on kolme @Disabled-merkittyä testi
 Oletussalasanat. Kehitystunnusten salasanat ovat samat kuin käyttäjätunnukset.
 
 
+<br>
 
----
-
-## Asennustiedot
+# Asennustiedot
 
 Järjestelmä koostuu kolmesta osasta: taustajärjestelmästä (`lipunmyynti/`, Spring Boot), käyttöliittymästä (`frontend/`, React) ja PostgreSQL-tietokannasta.
 
-### Vaatimukset
+## Vaatimukset
 
 | Työkalu | Käyttötarkoitus |
 |---|---|
@@ -1316,13 +1385,13 @@ Järjestelmä koostuu kolmesta osasta: taustajärjestelmästä (`lipunmyynti/`, 
 
 Yksikkö- ja integraatiotestit käyttävät H2-muistitietokantaa, joten niiden ajoon PostgreSQL:ää ei tarvita.
 
-### Tietokanta
+## Tietokanta
 
 1. Luo PostgreSQL-tietokanta.
 2. Aja tietokannan luonti- ja alustusskripti `lipunmyynti/src/main/resources/schema.sql`. Skripti poistaa ensin olemassa olevat taulut (`DROP TABLE IF EXISTS`), luo ne uudelleen ja lisää testidataa sekä käyttäjät `ADMIN`, `USER` ja `MYYJA`. Älä aja sitä tietokantaan, jonka tietoja haluat säilyttää.
 3. Spring Boot ei aja `schema.sql`-tiedostoa itsestään PostgreSQL:lle oletusasetuksilla. Aja se esimerkiksi `psql`-komennolla tai ota käyttöön asetus `spring.sql.init.mode=always` omassa paikallisessa asetustiedostossasi.
 
-### Ympäristömuuttujat
+## Ympäristömuuttujat
 
 Tuotantoprofiili (`application-prod.properties`) lukee tietokantayhteyden ympäristömuuttujista:
 
@@ -1335,7 +1404,7 @@ Tuotantoprofiili (`application-prod.properties`) lukee tietokantayhteyden ympär
 | `DB_PASSWORD` | Tietokantakäyttäjän salasana |
 | `PORT` | Sovelluksen portti (oletus `8080`) |
 
-### Profiilit ja asetustiedostot
+## Profiilit ja asetustiedostot
 
 `application.properties` asettaa aktiiviseksi profiiliksi `localPostgre`. Profiilin asetustiedosto `src/main/resources/application-localPostgre.properties` on lisätty `.gitignore`-tiedostoon eikä sitä ole repossa, joten jokaisen kehittäjän täytyy luoda se itse. Tiedostoon tulee vähintään tietokantayhteys, esimerkiksi:
 
@@ -1348,7 +1417,7 @@ spring.datasource.driver-class-name=org.postgresql.Driver
 
 Tuotannossa käytetään profiilia `prod`, jonka voi ottaa käyttöön ympäristömuuttujalla `SPRING_PROFILES_ACTIVE=prod`. Profiili käyttää asetusta `spring.jpa.hibernate.ddl-auto=update`, eli Hibernate luo puuttuvat taulut itse. Käyttäjät (`users`) täytyy silti lisätä tietokantaan itse, esimerkiksi `schema.sql`:n `INSERT INTO users` -lauseella.
 
-### Taustajärjestelmän käynnistys
+## Taustajärjestelmän käynnistys
 
 Kansiossa `lipunmyynti`:
 
@@ -1358,7 +1427,7 @@ Kansiossa `lipunmyynti`:
 
 (Windowsissa `mvnw.cmd spring-boot:run`.) Taustajärjestelmä käynnistyy osoitteeseen `http://localhost:8080`. Testit ajetaan komennolla `./mvnw test`.
 
-### Käyttöliittymän käynnistys
+## Käyttöliittymän käynnistys
 
 Kansiossa `frontend`:
 
@@ -1369,7 +1438,7 @@ npm run dev
 
 Käyttöliittymä käynnistyy osoitteeseen `http://localhost:5173`. Käyttöliittymä odottaa taustajärjestelmää osoitteessa `http://localhost:8080`.
 
-### Docker
+## Docker
 
 Taustajärjestelmän kontti rakennetaan kansiossa `lipunmyynti` olevalla `Dockerfile`:llä. Se rakentaa sovelluksen Java 17 -kuvassa (testit ohitetaan, `-DskipTests`) ja ajaa JAR-tiedoston Java 17 JRE -kuvassa portissa 8080.
 
@@ -1395,16 +1464,16 @@ Asennusohjeesta tulisi ainakin käydä ilmi, miten käytettävä tietokanta ja
 käyttäjät tulee ohjelmistoa asentaessa määritellä (käytettävä tietokanta,
 käyttäjätunnus, salasana, tietokannan luonti yms.). -->
 
-## Käynnistys- ja käyttöohje
+# Käynnistys- ja käyttöohje
 
-### Käynnistys
+## Käynnistys
 
 1. Käynnistä PostgreSQL ja varmista, että tietokanta on alustettu (ks. [Asennustiedot](#asennustiedot)).
 2. Käynnistä taustajärjestelmä (`http://localhost:8080`).
 3. Käynnistä käyttöliittymä (`http://localhost:5173`). Vite avaa selaimen automaattisesti.
 4. Kirjaudu sisään.
 
-### Kirjautumistunnukset (kehitysympäristö)
+## Kirjautumistunnukset (kehitysympäristö)
 
 | Rooli / käyttö | Käyttäjätunnus | Salasana | Näkee ja voi |
 |---|---|---|---|
@@ -1414,7 +1483,7 @@ käyttäjätunnus, salasana, tietokannan luonti yms.). -->
 
 Toiminto, johon käyttäjällä ei ole oikeutta, näyttää `Ei käyttöoikeuksia` -näkymän.
 
-### Tyypilliset toiminnot
+## Tyypilliset toiminnot
 
 **Lipun myynti** (`ADMIN`, `MYYJA`)
 
