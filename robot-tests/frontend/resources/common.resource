@@ -3,7 +3,7 @@ Library    Browser
 
 
 *** Variables ***
-${BASE_URL}             http://localhost:5173
+${BASE_URL}             http://localhost:5173/
 ${TARK_URL}             http://localhost:5173/tarkistus
 ${MYYN_URL}             http://localhost:5173/myynti
 ${MYYRAP_URL}           http://localhost:5173/ostohistoria
@@ -16,6 +16,7 @@ ${LOGOUT}               role=button[name="Kirjaudu ulos"s]
 ${MENUICON}             css=button:has([data-testid="MenuIcon"])
 ${TAPBOX}               role=combobox[name="Tapahtuma"]
 ${ESIBOX}               role=combobox[name="Esityskerta"]
+${MYYNTIKORTTI}          css=.MuiCard-root
 
 
 *** Keywords ***
@@ -53,4 +54,15 @@ Mene lipun tarkistukseen (admin)
     Click                      role=menuitem[name="Tarkistus"]
     Wait For Elements State    role=textbox[name="Sarjanumero"]    visible
 
-    
+Mene myyntihistoriaan (admin)
+    Kirjaudu Adminina
+    Wait For Elements State    text=Tapahtumat                     visible
+    Click                      ${MENUICON}
+    Click                      role=menuitem[name="Myyntiraportti"]
+    Wait For Elements State    text=Myyntihistoria                 visible
+
+Mene myyntihistoriaan (user)
+    Kirjaudu Userina
+    Wait For Elements State    text=Tapahtumat                     visible
+    Click                      ${MENUICON}
+    Click                      role=menuitem[name="Myyntiraportti"]
