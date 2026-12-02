@@ -1,20 +1,56 @@
 *** Settings ***
 Library    Browser
 
+
 *** Variables ***
-${BASE_URL}    http://localhost:5173
+${BASE_URL}             http://localhost:5173
+${TARK_URL}             http://localhost:5173/tarkistus
+${MYYN_URL}             http://localhost:5173/myynti
+${MYYRAP_URL}           http://localhost:5173/ostohistoria
+${TAPHAL_URL}           http://localhost:5173/lisaatapahtuma
+
+
+${SIGN_IN}              role=button[name="Kirjaudu"s]
+${LOGOUT}               role=button[name="Kirjaudu ulos"s]
+
+${MENUICON}             css=button:has([data-testid="MenuIcon"])
+${TAPBOX}               role=combobox[name="Tapahtuma"]
+${ESIBOX}               role=combobox[name="Esityskerta"]
+
 
 *** Keywords ***
-Avaa sovellus
-    New Browser    chromium    headless=False
-    New Context
-    New Page    ${BASE_URL}
+Kirjaudu Adminina
+    Fill Secret                input[type="text"]                  $ADMIN_USER
+    Fill Secret                input[type="password"]              $ADMIN_PASSWORD
+    Click                      ${SIGN_IN}
 
-Sulje selain
-    Close Browser
+Kirjaudu Userina
+    Fill Secret                input[type="text"]                  $USER_USER
+    Fill Secret                input[type="password"]              $USER_PASSWORD
+    Click                      ${SIGN_IN}
 
-Odota etusivun latautumista
-    Wait For Elements State
-    ...    text=Tapahtumat
-    ...    visible
-    ...    timeout=30s
+Kirjaudu Myyjana
+    Fill Secret                input[type="text"]                  $MYYJA_USER
+    Fill Secret                input[type="password"]              $MYYJA_PASSWORD
+    Click                      ${SIGN_IN}
+
+Mene myyntisivulle (admin)
+    Kirjaudu Adminina
+    Wait For Elements State    text=Tapahtumat                     visible
+    Click                      ${MENUICON}
+    Click                      role=menuitem[name="Myynti"]
+    Wait For Elements State    ${TAPBOX}                           visible
+
+Valitse Tapahtuma
+    [Arguments]                ${nimi}
+    Click                      ${TAPBOX}
+    Click                      role=option[name="${nimi}"]
+
+Mene lipun tarkistukseen (admin)
+    Kirjaudu Adminina
+    Wait For Elements State    text=Tapahtumat                     visible
+    Click                      ${MENUICON}
+    Click                      role=menuitem[name="Tarkistus"]
+    Wait For Elements State    role=textbox[name="Sarjanumero"]    visible
+
+    

@@ -45,6 +45,6 @@ output.xml
 record_keyword.html
 results
 browser
-
+__pycache__
 playwright-log.txt
 
