@@ -1349,18 +1349,32 @@ JUnit- ja integraatiotestit ajetaan kansiossa `lipunmyynti`:
 
 ## Automaatiotestit (Robot Framework)
 
-Automaatiotestit on toteutettu Robot Frameworkilla kansiossa `robot-tests/`. Testit vaativat käynnissä olevan sovelluksen. Asennus- ja ajo-ohjeet ovat tiedostossa `robot-tests/README.md`.
+Automaatiotestit on toteutettu Robot Frameworkilla, kirjastona Browser. Niiden tarkoitus on todentaa sovelluksen toiminta end-to-end käyttäjän näkökulmasta, ja niitä voidaan hyödyntää osana hyväksymistestausta.
+
+Testit sijaitsevat kansiossa `robot-tests/`. Backend ja frontend on käynnistettävä ennen testien ajoa. Asennus- ja ajo-ohjeet ovat tiedostossa `robot-tests/README.md`. Frontend-testit avaavat selaimen osoitteeseen `http://localhost:5173`.
+
+Tiedostoon `common.resource` on määritelty testitiedostojen yhteiset muuttujat ja avainsanat. Python-tiedosto `secrets.py` lukee sovelluksen kirjautumiseen vaadittavat tunnukset ja salasanat tiedostosta `.env` ja palauttaa arvot Robot Frameworkin salaisina muuttujina, jolloin ne eivät tulostu testilokeihin. 
+
+.env-tiedosto on kirjoitettu avain-arvo-pareina ja se ei kuulu versionhallintaan. Esimerkki kirjoitusasusta:
+
+```
+ATUNNUS=admin
+ASALASANA=salasana
+UTUNNUS=user
+USALASANA=salasana
+```
 
 | Testitiedosto | Mitä testataan | Testejä |
 |---|---|---|
 | `backend/tapahtumat.robot` | Rajapinta: `GET /api/tapahtumat` palauttaa 200 (RequestsLibrary) | 1 |
-| `frontend/etusivu.robot` | Etusivun avautuminen, tapahtumakortit, tapahtumahaku (ei tuloksia, yksi tulos, kaksi tulosta) ja siirtyminen myyntiin "Myy lippuja" -painikkeella | 8 |
-| `frontend/myynti.robot` | Myyntisivun avautuminen ja elementit (pudotusvalikot, Myyntilista, painikkeet), esityskertojen ja lipputyyppien näkyminen sekä lipun lisääminen myyntilistalle ja poistaminen | 11 |
-| `frontend/tarkistus.robot` | Tarkistussivun avautuminen, lipun haku sarjanumerolla, lipun tietojen näkyminen sekä lipun käytetyksi merkitseminen ja palauttaminen kytkimellä | 6 |
+| `frontend/eioikeuksia.robot` | Userin pääsy myyntihistoriaan estyy, Ei käyttöoikeuksia-tilasta onnistuu palata etusivulle | 2 |
+| `frontend/etusivu.robot` | Etusivun avautuminen, menu-valikon avautuminen ja sulkeutuminen sekä siirtyminen lipun tarkastukseen, tapahtumakortit, otsikko, logout-ikoni, hakukenttä, tapahtumahaku (ei tuloksia, yksi tulos, kaksi tulosta) ja siirtyminen myyntiin "Myy lippuja" -painikkeella | 10 |
+| `frontend/login.robot` | Kirjautumissivun avautuminen, Adminin, Myyjän ja Userin kirjautuminen, virheellinen salasana, tuntematon käyttäjä, puuttuva salasana | 8 |
+| `frontend/myynti.robot` | Myyntisivun avautuminen ja elementit (otsikko, pudotusvalikot, myyntilista, painikkeet), tapahtumien, esityskertojen ja lipputyyppien listautuminen sekä lippujen lisääminen ja vähentäminen myyntilistalle/-lta ja poistaminen | 10 |
+| `frontend/myyntiraportti.robot` | Myyntihistorian avautuminen, latausilmoituksen poistuminen ja myyntien näkyminen myyntikortteina (sis. myynnin numero ja lipun sarjanumero) | 4 |
+| `frontend/tarkistus.robot` | Tarkistussivun avautuminen, hakukenttä, lipun haku sarjanumerolla, lippu löytyy (sis. lipputyyppi, tilavalinnan painike, qr-koodi), lipun käytetyksi merkitseminen ja palauttaminen kytkimellä, hakutulos kun väärä tai väärin muotoiltu sarjanumero | 8 |
 
-Frontend-testit käyttävät Robot Framework Browser -kirjastoa (Playwright). Ne avaavat selaimen osoitteeseen `http://localhost:5173`, joten sekä frontend että backend täytyy käynnistää ennen testien ajoa.
-
-### Tunnetut ongelmat
+## Tunnetut ongelmat
 Ohitetut testit. ApiIntegrationTest-luokassa on kolme @Disabled-merkittyä testiä ja UserDetailsServiceIMPLTest-luokassa kaksi.
 
 Oletussalasanat. Kehitystunnusten salasanat ovat samat kuin käyttäjätunnukset.
@@ -1519,4 +1533,16 @@ käynnistämiseen tai käyttöön liittyy joitain muita toimenpiteitä tai toimi
 Usko tai älä, tulet tarvitsemaan tätä itsekin, kun tauon jälkeen palaat
 järjestelmän pariin !
 -->
+
+# Pohdinta
+
+Työhön sisällytettiin alkuperäisen relaatiomallimme mukaiset taulut sekä suhteet. Relaatiomallimme oli huolella mietitty, eikä suuria muutoksia tullut: user-luokka lisättiin vielä jälkikäteen. Lipun muodostumista ja kytkentää maksimiosallistujamäärään jouduimme pohtimaan pitkään, jotta ylimääräisten lippujen muodostuminen saataisiin estettyä. Löysimme kuitenkin toimivan tavan. Sovellus täyttää MVP-tuotteen sekä tilaajan vähimmäisvaatimukset, mutta jättää varaa jatkokehitykselle.
+
+Koodiin meillä jäi vielä hieman siivottavaa (ns. ylimääräiset pois) sekä alkuperäinen ajatuksemme "ostosta" näkyy koodissa ja dokumentoinnissa. Käyttäjä käyttää sovellusta myyntiin, joten käyttöliittymään on rakennettu/korjattu myynti-termiä oston tilalle. 
+
+## Jatkokehitys
+
+Konkreettisena toimena jatkokehityksen suhteen backendiin ja tietokantaan on luotu valmiudet ja yhteydet asiakkaiden rekisteröintiin (Asiakas-taulu). Tilaaja on mahdollisesti lähivuosina ottamassa käyttöön verkkokauppaa, joten tämä helpottaa mahdollista tulevaa kehitystyötä. Tämän hetkisen tarpeen mukaisesti asiakas ei kuitenkaan ole pakollinen tieto myyntiä, eikä sitä ole myöskään sisällytetty frontendiin, eli ominaisuus ei näyttäydy käyttäjälle.
+
+Muita jatkokehityksen kohteita ovat seuraavien ominaisuuksien lisääminen käyttöliittymään: esityskerran muokkaaminen, esityskerran poisto ja/tai mahdollinen arkistointi. Järjestäjän tietojen muokkaaminen ja poisto. Myyntihistorian suodattaminen myyntiajankohdan, esityskerran ja/tai tapahtuman mukaan. Eri käyttäjäryhmien roolien lisääminen ja oikeuksien määrittäminen tarpeen mukaan.
 
