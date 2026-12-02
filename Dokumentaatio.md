@@ -1270,27 +1270,29 @@ Rajapinta on suojattu Spring Securityllä. Vain tapahtumalistaus (GET /api/tapah
 
 ### Käyttäjien tunnistautuminen ja käyttöoikeudet
 
-Käyttöoikeuksien tarkoituksena on rajata, mitä tietoja käyttäjä voi tarkastella ja mitä toimintoja hän voi suorittaa. Käyttäjien tunnistautuminen ja käyttöoikeuksien hallinta on toteutettu Spring Securityn avulla.
+Käyttöoikeuksien tarkoituksena on rajata, mitä tietoja käyttäjä voi tarkastella ja mitä toimintoja hän voi suorittaa. Käyttäjien tunnistautuminen ja käyttöoikeuksien hallinta on toteutettu Spring Securityn avulla. Frontendissa käyttäjä tunnistautuu kirjaamalla tunnuksen ja salasanan käyttöliittymän kirjautumissivustolle. Sovellus tekee pyynnön (GET: api/me) backendiin varmistaakseen, että käyttäjä on kirjautunut käyttäjä. Kirjautumaton käyttäjä ohjautuu kirjautumissivustolle.
 
-Kehitysympäristössä alustetaan testikäyttäjät `ADMIN` ja `USER`. Molempien käyttäjätunnus ja salasana ovat (toistaiseksi) alustuksessa samat kuin roolin nimi.
+Kehitysympäristössä alustetaan testikäyttäjät `ADMIN`, `USER` ja `MYYJA`.
 
-Jokaisella järjestelmän käyttäjällä on käyttäjätunnus, salasana ja rooli. Salasanat tallennetaan tietokantaan BCryptillä muodostettuina tiivisteinä, eli niitä ei tallenneta tietokantaan selväkielisinä.
+Jokaisella järjestelmän käyttäjällä on käyttäjätunnus, salasana ja rooli. `ADMIN`:N rooli on admin ja käyttäjien `USER` ja `MYYJA` rooli on user. Salasanat tallennetaan tietokantaan BCryptillä muodostettuina tiivisteinä, eli niitä ei tallenneta tietokantaan selväkielisinä.
+
+Käyttäjä kirjautuu ulos sovelluksesta painamalla lukko-kuvaketta, joka näkyy jokaisella sivulla sovelluksen oikeassa yläkulmassa.
 
 ### Käyttöoikeuksien tarkistus
 
 Käyttöoikeudet määritellään SecurityConfig-luokassa. Käyttäjän rooli tarkistetaan Spring Securityn hasAuthority-määrityksillä.
 
-Jos käyttäjällä ei ole pyydettyyn toimintoon vaadittavia oikeuksia, järjestelmä estää pyynnön. Tunnistautumaton käyttäjä ei voi käyttää kirjautumista vaativia rajapintoja.
+Jos kirjautuneella käyttäjällä ei ole pyydettyyn toimintoon vaadittavia oikeuksia, järjestelmä estää pyynnön (virhe 403) ja ohjaa virhesivustolle, joka kertoo ettei tarvittavia oikeuksia ole. Tunnistautumaton käyttäjä ei voi käyttää kirjautumista vaativia rajapintoja, vaan ohjautuu kirjautumissivustolle.
 
 #### ADMIN (ylläpitäjä)
 
-ADMIN-roolilla on laajat käyttöoikeudet järjestelmän REST-rajapintaan. Admin voi tehdä GET-, POST- ja PUT-pyyntöjä `/api/**`-polun alla oleviin rajapintoihin.
+ADMIN-roolilla on laajat käyttöoikeudet järjestelmän REST-rajapintaan. Admin voi tehdä GET-, POST-, PUT-, PATCH-, ja DELETE-pyyntöjä `/api/**`-polun alla oleviin rajapintoihin.
 
-Adminin oikeudet mahdollistavat tietojen hakemisen, uusien tietojen lisäämisen ja olemassa olevien tietojen muokkaamisen. Esimerkiksi tapahtumia voidaan hakea, lisätä ja muokata rajapinnan `/api/tapahtumat` kautta.
+Adminin oikeudet mahdollistavat tietojen hakemisen, uusien tietojen lisäämisen ja olemassa olevien tietojen muokkaamisen sekä poiston. Esimerkiksi tapahtumia voidaan hakea, lisätä ja muokata rajapinnan `/api/tapahtumat` kautta.
 
 #### USER (tavallinen käyttäjä)
 
-USER-rooli on rajoitettu käyttäjärooli. User voi tunnistautua järjestelmään, mutta hänellä ei ole oikeutta tehdä GET-, POST- tai PUT-pyyntöjä `/api/**`-rajapintoihin.
+USER-rooli on rajoitettu käyttäjärooli. User voi tunnistautua järjestelmään, mutta hänellä ei ole kaikkia oikeuksia GET-, POST- tai PUT-pyynnöille `/api/**`-rajapintoihin. USER ei esimerkiksi pysty tarkistelemaan myyntihistoriaa.
 
 #### MYYJA (user lisäoikeuksilla)
 
