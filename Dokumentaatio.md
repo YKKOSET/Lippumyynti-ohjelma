@@ -1540,9 +1540,13 @@ Työhön sisällytettiin alkuperäisen relaatiomallimme mukaiset taulut sekä su
 
 Koodiin meillä jäi vielä hieman siivottavaa (ns. ylimääräiset pois) sekä alkuperäinen ajatuksemme "ostosta" näkyy koodissa ja dokumentoinnissa. Käyttäjä käyttää sovellusta myyntiin, joten käyttöliittymään on rakennettu/korjattu myynti-termiä oston tilalle. 
 
+Tiimimme on onnistunut rakentamaan määrittelyitä noudattaen toimivan sovelluksen. Tiimijäsenten osaaminen on jokseenkin eri tasoilla, joten tiettyjen ominaisuuksien rakentamiseen jouduttiin käyttämään enemmän aikaa käsien puutteen vuoksi.
+
 ## Jatkokehitys
 
 Konkreettisena toimena jatkokehityksen suhteen backendiin ja tietokantaan on luotu valmiudet ja yhteydet asiakkaiden rekisteröintiin (Asiakas-taulu). Tilaaja on mahdollisesti lähivuosina ottamassa käyttöön verkkokauppaa, joten tämä helpottaa mahdollista tulevaa kehitystyötä. Tämän hetkisen tarpeen mukaisesti asiakas ei kuitenkaan ole pakollinen tieto myyntiä, eikä sitä ole myöskään sisällytetty frontendiin, eli ominaisuus ei näyttäydy käyttäjälle.
 
 Muita jatkokehityksen kohteita ovat seuraavien ominaisuuksien lisääminen käyttöliittymään: esityskerran muokkaaminen, esityskerran poisto ja/tai mahdollinen arkistointi. Järjestäjän tietojen muokkaaminen ja poisto. Myyntihistorian suodattaminen myyntiajankohdan, esityskerran ja/tai tapahtuman mukaan. Eri käyttäjäryhmien roolien lisääminen ja oikeuksien määrittäminen tarpeen mukaan.
+
+Yksikkötesteissä löytyy tällä hetkellä vielä muutama @disabled testi tiedettyjen tietoturva puutteiden kohdalla. Nämä tullaan korjaamaan.
 
