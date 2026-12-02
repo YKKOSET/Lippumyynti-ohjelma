@@ -52,8 +52,8 @@ const muotoileOstoAika = (arvo) => {
 };
 
 // ---------------------------------------------------------------
-// OSTOHISTORIA-SIVU
-// Hakee ostot itse (GET /api/ostot). Tapahtumat tulevat menuvalikon
+// MYYNTIHISTORIA-SIVU
+// Hakee myynnit itse (GET /api/ostot). Tapahtumat tulevat menuvalikon
 // kautta (useOutletContext). Niiden esityskertojen lipuista muodostetaan
 // hakutaulu, jolla ostoriveille täydennetään tapahtuman nimi, hinta ja lipputyyppi,
 // jos ostorivin vastauksessa ne puuttuvat.
@@ -70,7 +70,7 @@ function OstoHistoria() {
     // { 'lippuId': { lippu, nimi } } – vain täydennystä varten
     const [lipputiedot, setLipputiedot] = useState({});
 
-    // Haetaan ostotapahtumat
+    // Haetaan myyntitapahtumat
     useEffect(() => {
         const ac = new AbortController();
 
@@ -83,13 +83,13 @@ function OstoHistoria() {
                 setOstot(Array.isArray(data) ? data : []);
             } catch (err) {
                 if (err.name === 'AbortError') return;
-                console.error('Ostotapahtumien haku epäonnistui:', err);
+                console.error('Myyntitapahtumien haku epäonnistui:', err);
 
                 if (err.status === 403) {
                     setVirheellinenOikeus(true);
                     setOstotVirhe('');
                 } else {
-                    setOstotVirhe(err.message || 'Ostotapahtumien haku epäonnistui.');
+                    setOstotVirhe(err.message || 'Myyntitapahtumien haku epäonnistui.');
                 }
             } finally {
                 if (!ac.signal.aborted) setLataaOstoja(false);
@@ -137,12 +137,12 @@ function OstoHistoria() {
 
     return (
         <Box sx={tyylit.sivu}>
-            <Typography variant="h6" sx={tyylit.otsikko}>Ostohistoria</Typography>
+            <Typography variant="h6" sx={tyylit.otsikko}>Myyntihistoria</Typography>
 
             {lataaOstoja && (
                 <Box sx={tyylit.latausRivi}>
                     <CircularProgress size={20} />
-                    <Typography>Haetaan ostotapahtumia...</Typography>
+                    <Typography>Haetaan myyntitapahtumia...</Typography>
                 </Box>
             )}
 
@@ -150,7 +150,7 @@ function OstoHistoria() {
 
             {!lataaOstoja && !ostotVirhe && !virheellinenOikeus && ostot.length === 0 && (
                 <Typography sx={{ ...tyylit.sisennys, color: VARIT.himmea }}>
-                    Ostotapahtumia ei löytynyt. Tarkista, että GET /api/ostot palauttaa tallennetut ostot.
+                    Myyntitapahtumia ei löytynyt. Tarkista, että GET /api/ostot palauttaa tallennetut ostot.
                 </Typography>
             )}
 
@@ -164,7 +164,7 @@ function OstoHistoria() {
                     <Box key={ostoId} sx={tyylit.korttiUlko}>
                         <Card variant="outlined" sx={tyylit.osto}>
                             <Box sx={tyylit.ostoOtsikko}>
-                                <Typography sx={{ fontWeight: 700 }}>Osto #{ostoId}</Typography>
+                                <Typography sx={{ fontWeight: 700 }}>Myynti #{ostoId}</Typography>
                                 <Typography sx={{ color: VARIT.himmea, fontSize: '.9rem' }}>
                                     {muotoileOstoAika(aika)}
                                 </Typography>
@@ -215,7 +215,7 @@ function OstoHistoria() {
                                 );
                             }) : (
                                 <Typography sx={{ color: VARIT.himmea, fontSize: '.9rem' }}>
-                                    Ostolle ei löytynyt ostorivejä API-vastauksesta.
+                                    Myynnille ei löytynyt myyntirivejä API-vastauksesta.
                                 </Typography>
                             )}
                         </Card>
