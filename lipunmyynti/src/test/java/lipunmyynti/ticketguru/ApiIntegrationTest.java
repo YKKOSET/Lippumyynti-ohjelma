@@ -64,13 +64,16 @@ class ApiIntegrationTest {
     }
 
     @Test
-    void userCanListPurchases() throws Exception {
-        mockMvc.perform(get("/api/ostot").with(as("USER"))).andExpect(status().isOk());
+    void userCannotListPurchases() throws Exception {
+        mockMvc.perform(get("/api/ostot").with(as("USER"))).andExpect(status().isForbidden());
     }
 
     @Test
-    void myyjaCannotListPurchases() throws Exception {
-        mockMvc.perform(get("/api/ostot").with(as("MYYJA"))).andExpect(status().isForbidden());
+    void myyjaCanListPurchases() throws Exception {
+        // MYYJA-tunnuksen rooli on USER, lisäoikeudet tulevat käyttäjätunnuksesta
+        mockMvc.perform(get("/api/ostot")
+                .with(user("MYYJA").authorities(new SimpleGrantedAuthority("USER"))))
+                .andExpect(status().isOk());
     }
 
     @Test

@@ -7,6 +7,9 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authorization.AuthorizationDecision;
+import org.springframework.security.authorization.AuthorizationManager;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.web.access.intercept.RequestAuthorizationContext;
 import org.springframework.security.config.Customizer;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
@@ -51,35 +54,32 @@ public class SecurityConfig {
                                                 // Kaikki voivat nähdä tapahtumat
                                                 .requestMatchers(HttpMethod.GET, "/api/tapahtumat").permitAll()
 
-                                                // USER ja ADMIN voivat tarkistaa liput
+                                                // Järjestäjien tiedot vain ADMIN
+                                                .requestMatchers(HttpMethod.GET, "/api/jarjestajat", "/api/jarjestajat/**")
+                                                .hasAuthority("ADMIN")
+
+                                                // USER (myös MYYJA) ja ADMIN voivat hakea ja tarkistaa liput
                                                 .requestMatchers(HttpMethod.GET, "/api/liput", "/api/liput/**")
                                                 .hasAnyAuthority("ADMIN", "USER")
 
-                                                // USER ja ADMIN voivat merkitä lipun käytetyksi
-                                                .requestMatchers(HttpMethod.PATCH, "/api/liput", "/api/liput/**")
+                                                // Myyntitilan muuttaminen vain ADMIN ja MYYJA
+                                                // (oltava ennen yleisempää PATCH /api/** -sääntöä)
+                                                .requestMatchers(HttpMethod.PATCH, "/api/liput/*/ostettu",
+                                                                "/api/liput/*/ostamaton")
+                                                .access(adminTaiMyyja())
+
+                                                // USER (myös MYYJA) ja ADMIN voivat merkitä lipun käytetyksi
+                                                .requestMatchers(HttpMethod.PATCH, "/api/liput/*/kaytetty",
+                                                                "/api/liput/*/kayttamaton")
                                                 .hasAnyAuthority("ADMIN", "USER")
 
-                                                // Ostohistoria: vain tunnus ADMIN ja MYYJA
-                                                .requestMatchers(HttpMethod.GET, "/api/ostot")
-                                                .access((authentication, context) -> new AuthorizationDecision(
-                                                                authentication.get().getName().equals("ADMIN") ||
-                                                                                authentication.get().getName()
-                                                                                                .equals("MYYJA")))
-                                                // .hasAnyAuthority("ADMIN", "MYYJA")
+                                                // Ostohistoria: vain ADMIN ja MYYJA (myös yksittäinen osto)
+                                                .requestMatchers(HttpMethod.GET, "/api/ostot", "/api/ostot/**")
+                                                .access(adminTaiMyyja())
 
-                                                // Myynti: vain tunnus ADMIN ja MYYJA
-                                                .requestMatchers(HttpMethod.POST, "/api/liput/**")
-                                                .access((authentication, context) -> new AuthorizationDecision(
-                                                                authentication.get().getName().equals("ADMIN") ||
-                                                                                authentication.get().getName()
-                                                                                                .equals("MYYJA")))
-                                                //.hasAnyAuthority("ADMIN", "MYYJA")
-                                                .requestMatchers(HttpMethod.POST, "/api/ostot")
-                                                .access((authentication, context) -> new AuthorizationDecision(
-                                                                authentication.get().getName().equals("ADMIN") ||
-                                                                                authentication.get().getName()
-                                                                                                .equals("MYYJA")))
-                                                //.hasAnyAuthority("ADMIN", "MYYJA")
+                                                // Myynti: vain ADMIN ja MYYJA
+                                                .requestMatchers(HttpMethod.POST, "/api/liput", "/api/ostot")
+                                                .access(adminTaiMyyja())
 
                                                 // Tietojen muuttaminen vain ADMIN
                                                 .requestMatchers(HttpMethod.PUT, "/api/**")
@@ -87,6 +87,8 @@ public class SecurityConfig {
                                                 .requestMatchers(HttpMethod.POST, "/api/**")
                                                 .hasAuthority("ADMIN")
                                                 .requestMatchers(HttpMethod.DELETE, "/api/**")
+                                                .hasAuthority("ADMIN")
+                                                .requestMatchers(HttpMethod.PATCH, "/api/**")
                                                 .hasAuthority("ADMIN")
 
                                                 // Kaikki muut API-pyynnöt vaativat kirjautumisen
@@ -113,6 +115,18 @@ public class SecurityConfig {
                                                 .permitAll());
 
                 return http.build();
+        }
+
+        // ADMIN tunnistetaan roolista. MYYJA tunnistetaan käyttäjätunnuksesta,
+        // koska sen rooli tietokannassa on USER (ks. Dokumentaatio.md).
+        private static AuthorizationManager<RequestAuthorizationContext> adminTaiMyyja() {
+                return (authentication, context) -> {
+                        Authentication kayttaja = authentication.get();
+                        boolean onAdmin = kayttaja.getAuthorities().stream()
+                                        .anyMatch(oikeus -> "ADMIN".equals(oikeus.getAuthority()));
+                        boolean onMyyja = "MYYJA".equals(kayttaja.getName());
+                        return new AuthorizationDecision(onAdmin || onMyyja);
+                };
         }
 
         @Bean
