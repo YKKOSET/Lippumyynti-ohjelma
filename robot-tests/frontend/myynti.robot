@@ -96,5 +96,3 @@ Teatterin Aave lippujen lisääminen ja poistaminen myyntilistalta
     # Tarkistetaan, ettei Suorita maksu -painike ole enää käytettävissä
     Get Attribute               role=button[name*="Suorita maksu"]    disabled
 
-
-# Testit menivät läpi 2.12.2026 1:00
