@@ -10,7 +10,6 @@ Suite Teardown          Close Browser
 
 
 *** Test Cases ***
-
 Menu-valikko aukeaa ja menee kiinni klikattaessa uudelleen
     Kirjaudu Adminina
     Wait For Elements State           role=menuitem[name="Myyntiraportti"]    hidden
@@ -87,4 +86,4 @@ Tapahtuman haku, myy lippu, siirry myyntisivulle tapahtuma mukana
     # Odotetaan, että React päivittää pudotusvalikkoon oikean tapahtuman
     Get Text                          role=combobox[name="Tapahtuma"]    contains    Teatterin Aave    timeout=10s
 
-# 1.12.2026 22:25 nämä testit menevät läpi
+

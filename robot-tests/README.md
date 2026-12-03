@@ -15,6 +15,11 @@ Frontend-testien suorittamista varten asenna lisäksi:
 py -m pip install robotframework-browser
 py -m Browser.entry init
 ```
+Testien rajapintakyselyt käyttävät kirjastoa RequestsLibrary, asennus:
+
+```bash
+py -m pip install robotframework-requests
+```
 
 VS Coden lisäosa: **RobotCode – Robot Framework Support**.
 

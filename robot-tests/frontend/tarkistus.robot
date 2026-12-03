@@ -1,5 +1,6 @@
 *** Settings ***
 Library                 Browser
+Library                 RequestsLibrary
 Resource                resources/common.resource
 Variables               resources/secrets.py
 
@@ -8,8 +9,14 @@ Test Setup              New Page       ${BASE_URL}
 Test Teardown           Close Page
 Suite Teardown          Close Browser
 
+
 *** Variables ***
 ${SARJANUMERO}          00220000-0000-3230-0070-000000000003
+${SARJANUMERO2}         00220000-0000-3230-0070-000000000004
+${SARJANUMERO2API}      http://localhost:8080/api/liput/00220000-0000-3230-0070-000000000004
+
+${API}                  http://localhost:8080
+${SIGN_IN_API}          role=button[name="Sign in"s]
 
 
 *** Test Cases ***
@@ -53,23 +60,46 @@ Lipun tilan vaihtaminen ja palauttaminen
     Wait For Elements State            role=switch    visible    timeout=30s
     # Varmistetaan alkuperäinen tila: käyttämätön
     Get Checkbox State                 role=switch    ==    unchecked
-    # Vaihdetaan lippu käytetyksi
+    # Vaihdetaan tila: käytetty
     Click                              role=switch
-    # Odotetaan ilmoituksen kertovan tallennuksen onnistuneen
+    # Odotetaan tallennuksen onnistuvan
     Wait For Elements State            text=Tiedot tallennettu    visible    timeout=20s
-    # Odotetaan tilan muuttuvan
+    # Tarkistetaan tilan muutos
     Get Checkbox State                 role=switch    ==    checked
-    # Vaihdetaan takaisin käyttämättömäksi
+    # Palautetaan käyttämättömäksi
     Click                              role=switch
-    # Odotetaan ilmoituksen kertovan tallennuksen onnistuneen
+    # Odotetaan tallennuksen onnistuvan
     Wait For Elements State            text=Tiedot tallennettu    visible    timeout=20s
-    # Tarkistetaan palautunut tila
+    # Tarkistetaan tila: käyttämätön
     Get Checkbox State                 role=switch    ==    unchecked
-    # Tarkistetaan, että kytkin on pois päältä
 
-# 2.12.2026 2:00 testit menevät läpi
+Lipun tila vaihtuu backendissa
+    Mene lipun tarkistukseen (admin)
+    Hae lippu                          ${SARJANUMERO2}
+    Wait For Elements State            role=switch    visible    timeout=30s
+    # Alkutila: käyttämätön (UI ja API)
+    Get Checkbox State                 role=switch    ==    unchecked
+    Lipun tila backendissä             false
+    # Vaihdetaan käytetyksi, tilan tarkistus API
+    Click                              role=switch
+    Wait For Elements State            text=Tiedot tallennettu    visible    timeout=20s
+    Wait Until Keyword Succeeds        10s    500ms    Lipun tila backendissä    true
+    # Palautetaan käyttämättömäksi
+    Click                              role=switch
+    Wait For Elements State            text=Tiedot tallennettu    visible    timeout=20s
+    # Tarkistetaan tila UI ja API
+    Get Checkbox State                 role=switch    ==    unchecked
+    Wait Until Keyword Succeeds        10s    500ms    Lipun tila backendissä    false
+
 
 *** Keywords ***
 Hae lippu
     [Arguments]                        ${lippu}
     Fill Text                          role=textbox[name="Sarjanumero"]    ${lippu}
+
+Lipun tila backendissä
+    [Arguments]                        ${odotettu}
+    New Page                           ${SARJANUMERO2API}
+    ${teksti}=             Get Text    body
+    Close Page
+    Should Match Regexp                ${teksti}    "kaytetty"\\s*:\\s*${odotettu}

@@ -12,7 +12,7 @@ Suite Teardown          Close Browser
 *** Test Cases ***
 Open Login Page
     [Documentation]            Testataan, että sivusto aukeaa
-    Get Title            ==    Ticketguru
+    Get Title           ==     Ticketguru
 
 Admin kirjautuu
     Kirjaudu                   ${ADMIN_USER}        ${ADMIN_PASSWORD}   
@@ -49,7 +49,6 @@ Salasana puuttuu
     Click                      ${SIGN_IN}
     Get Property               input[type="password"]    validationMessage    !=    ${EMPTY}
 
-#1.12.2026 klo 11:15 nämä testit menevät läpi
 
 *** Keywords ***
 Kirjaudu

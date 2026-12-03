@@ -37,7 +37,6 @@ Myyntikortilla näkyy myynnin numero ja lipun sarjanumero
     ${teksti}=    Get Text                 ${MYYNTIKORTTI} >> nth=0
     Should Match Regexp    ${teksti}       Sarjanumero:|Myynnille ei löytynyt myyntirivejä
 
-#2.12.2026 klo 15:30 testit menevät läpi
 
     
 
