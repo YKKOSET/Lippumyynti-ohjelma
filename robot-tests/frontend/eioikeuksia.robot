@@ -24,4 +24,3 @@ Ei käyttöoikeuksia-ilmoituksesta pääsee painikkeella takaisin etusivulle
     Get Url                ==          ${BASE_URL}
     Wait For Elements State            text=Tapahtumat    visible
 
-#2.12.2026 klo 15:40 testit menevät läpi

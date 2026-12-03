@@ -9,7 +9,6 @@ ${MYYN_URL}             http://localhost:5173/myynti
 ${MYYRAP_URL}           http://localhost:5173/ostohistoria
 ${TAPHAL_URL}           http://localhost:5173/lisaatapahtuma
 
-
 ${SIGN_IN}              role=button[name="Kirjaudu"s]
 ${LOGOUT}               role=button[name="Kirjaudu ulos"s]
 
