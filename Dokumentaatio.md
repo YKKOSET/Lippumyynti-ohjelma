@@ -197,7 +197,7 @@ tietoa ja keskittyä siihen.  -->
 
 ## Toteutunut käyttöliittymä
 
-Käyttöliittymä on toteutettu React-sovelluksena (Vite, React Router ja MUI-komponenttikirjasto). Se kommunikoi taustajärjestelmän REST-rajapinnan kanssa Basic-tunnistautumisella. Tunnukset luetaan ympäristömuuttujista `VITE_LIPPU_USER` ja `VITE_LIPPU_PASSWORD`.
+Käyttöliittymä on toteutettu React-sovelluksena (Vite, React Router ja MUI-komponenttikirjasto, CSS). Ohjelmointikielenä pääasiassa JavaScript. Käyttöliittymä kommunikoi taustajärjestelmän REST-rajapinnan kanssa Basic-tunnistautumisella. Tunnukset luetaan ympäristömuuttujista `VITE_LIPPU_USER` ja `VITE_LIPPU_PASSWORD`.
 
 ### Näkymät ja siirtymät:
 
@@ -1540,15 +1540,21 @@ järjestelmän pariin !
 
 Työhön sisällytettiin alkuperäisen relaatiomallimme mukaiset taulut sekä suhteet. Relaatiomallimme oli huolella mietitty, eikä suuria muutoksia tullut: user-luokka lisättiin vielä jälkikäteen. Lipun muodostumista ja kytkentää maksimiosallistujamäärään jouduimme pohtimaan pitkään, jotta ylimääräisten lippujen muodostuminen saataisiin estettyä. Löysimme kuitenkin toimivan tavan. Sovellus täyttää MVP-tuotteen sekä tilaajan vähimmäisvaatimukset, mutta jättää varaa jatkokehitykselle.
 
-Koodiin meillä jäi vielä hieman siivottavaa (ns. ylimääräiset pois) sekä alkuperäinen ajatuksemme "ostosta" näkyy koodissa ja dokumentoinnissa. Käyttäjä käyttää sovellusta myyntiin, joten käyttöliittymään on rakennettu/korjattu myynti-termiä oston tilalle. 
+Käyttäjätarina 6 Peruutusoikeus sisältämät toiveet toiminnallisuudesta päätimme jättää toteuttamatta jo alkuvaiheessa. Myytyjen lippujen myynnin peruminen ei ole edellytys lippujen myymiselle ja peruminen on mahdollista toteuttaa muulla tavoin, mikäli se olisi tilaajalle välttämättömyys. Tämän toiveen lisäämme kuitenkin jatkokehitykseen. Käyttäjätarina 7 Lipun ostaminen verkosta ei ollut vielä ajankohtainen toive nyt toteutettavalle MVP-tason sovellukselle, mutta toive huomioitiin kuitenkin tietokantaa luotaessa jatkoa helpottaaksemme, tästä lisää jatkokehitys-osiossa. Käyttäjätarina 4 Lipun tarkastus ovella pyrimme täyttämään kattavasti: lipun lukemista helpottamaan on luotu qr-koodi lippuun ja värikoodi ilmaisemassa lipun tilaa. Värikoodi on punainen ja vihreä, joka on loogisesti ymmärrettävä, mutta punavihreäsokealle ongelma. Lippuun tulostuva teksti käytetty/käyttämätön auttaa saavutettavuuden osalta. Käyttäjätarinat 9 Aiemman ostoksen etsiminen, 10 Tapahtuman tietojen seuranta ja 2 Tapahtuman kannattavuus toteutettiin kaikki myyntihistorian muodossa, mutta jatkokehityksen puolelle päätyivät resurssien puutteen (aika) vuoksi erilaiset suodattimet, joilla myyntihistoria on helpompi raportoida.
+
+Koodiin meille jäi vielä hieman siivottavaa (ns. ylimääräiset pois) sekä alkuperäinen ajatuksemme "ostosta" näkyy koodissa ja dokumentoinnissa. Käyttäjä käyttää sovellusta myyntiin, joten käyttöliittymään on rakennettu/korjattu myynti-termiä oston tilalle. 
 
 Tiimimme on onnistunut rakentamaan määrittelyitä noudattaen toimivan sovelluksen. Tiimijäsenten osaaminen on jokseenkin eri tasoilla, joten tiettyjen ominaisuuksien rakentamiseen jouduttiin käyttämään enemmän aikaa käsien puutteen vuoksi.
+
+Kehityksen loppumetreillä huomasimme lipuista pois jääneen hinnan muokkauksen mahdollisuuden, eli lipputyypit sisältävät vakiohinnat. Tämä on puute sovelluksessamme ja mikäli sen toteutusta ei ehditä tekemään ennen käyttöönottoa, on se ensimmäinen korjattava asia jatkokehityksessä.
 
 ## Jatkokehitys
 
 Konkreettisena toimena jatkokehityksen suhteen backendiin ja tietokantaan on luotu valmiudet ja yhteydet asiakkaiden rekisteröintiin (Asiakas-taulu). Tilaaja on mahdollisesti lähivuosina ottamassa käyttöön verkkokauppaa, joten tämä helpottaa mahdollista tulevaa kehitystyötä. Tämän hetkisen tarpeen mukaisesti asiakas ei kuitenkaan ole pakollinen tieto myyntiä, eikä sitä ole myöskään sisällytetty frontendiin, eli ominaisuus ei näyttäydy käyttäjälle.
 
-Muita jatkokehityksen kohteita ovat seuraavien ominaisuuksien lisääminen käyttöliittymään: esityskerran muokkaaminen, esityskerran poisto ja/tai mahdollinen arkistointi. Järjestäjän tietojen muokkaaminen ja poisto. Myyntihistorian suodattaminen myyntiajankohdan, esityskerran ja/tai tapahtuman mukaan. Eri käyttäjäryhmien roolien lisääminen ja oikeuksien määrittäminen tarpeen mukaan.
+Muita jatkokehityksen kohteita ovat seuraavien ominaisuuksien lisääminen käyttöliittymään: esityskerran muokkaaminen, esityskerran poisto ja/tai mahdollinen arkistointi. Järjestäjän tietojen muokkaaminen ja poisto. Myyntihistorian suodattaminen myyntiajankohdan, esityskerran ja/tai tapahtuman mukaan. Eri käyttäjäryhmien roolien lisääminen ja oikeuksien määrittäminen tarpeen mukaan. Myytyjen lippujen peruminen. Lisäksi lipun värikoodit punainen ja vihreä muutetaan, mikäli tilaaja katsoo värit ongelmalliseksi.
 
 Yksikkötesteissä löytyy tällä hetkellä vielä muutama @disabled testi tiedettyjen tietoturva puutteiden kohdalla. Nämä tullaan korjaamaan.
+
+Ensisijainen korjattava asia on lipputyyppien hinnan muutosten mahdollistaminen käyttöliittymästä käsin, mikäli ominaisuutta ei ehditä toteuttaa viimeiseen, käyttöönottoa edeltävään demoon mennessä.
 
