@@ -1314,7 +1314,7 @@ REST-rajapintaan kirjaudutaan Postmanissa seuraavasti:
 
 # Testaus
 
-Ohjelmiston toimintaa varmistetaan JUnit-yksikkötesteillä, integraatiotesteillä ja Robot Frameworkilla toteutetuilla automaatiotesteillä.
+Ohjelmiston toimintaa varmistetaan JUnit-yksikkötesteillä, integraatiotesteillä ja Robot Frameworkilla toteutetuilla automaatiotesteillä. Rajapintaa testataan Postmanilla. Lisäksi tiimin jäsenet testaavat toiminteita manuaalisesti, muun muassa lisäämällä käyttöliittymän kautta uusia tapahtumia ja myyntejä. Tiedon tallentuminen tarkistetaan joko rajapinnasta tai tietokannasta käsin.
 
 ## JUnit-testit (yksikkötestit)
 
@@ -1374,7 +1374,7 @@ USALASANA=salasana
 | `frontend/login.robot` | Kirjautumissivun avautuminen, Adminin, Myyjän ja Userin kirjautuminen, virheellinen salasana, tuntematon käyttäjä, puuttuva salasana | 8 |
 | `frontend/myynti.robot` | Myyntisivun avautuminen ja elementit (otsikko, pudotusvalikot, myyntilista, painikkeet), tapahtumien, esityskertojen ja lipputyyppien listautuminen sekä lippujen lisääminen ja vähentäminen myyntilistalle/-lta ja poistaminen | 10 |
 | `frontend/myyntiraportti.robot` | Myyntihistorian avautuminen, latausilmoituksen poistuminen ja myyntien näkyminen myyntikortteina (sis. myynnin numero ja lipun sarjanumero) | 4 |
-| `frontend/tarkistus.robot` | Tarkistussivun avautuminen, hakukenttä, lipun haku sarjanumerolla, lippu löytyy (sis. lipputyyppi, tilavalinnan painike, qr-koodi), lipun käytetyksi merkitseminen ja palauttaminen kytkimellä, hakutulos kun väärä tai väärin muotoiltu sarjanumero | 8 |
+| `frontend/tarkistus.robot` | Tarkistussivun avautuminen, hakukenttä, lipun haku sarjanumerolla, lippu löytyy (sis. lipputyyppi, tilavalinnan painike, qr-koodi), lipun käytetyksi merkitseminen ja palauttaminen kytkimellä, hakutulos kun väärä tai väärin muotoiltu sarjanumero | 9 |
 
 ## Tunnetut ongelmat
 Ohitetut testit. ApiIntegrationTest-luokassa on kolme @Disabled-merkittyä testiä ja UserDetailsServiceIMPLTest-luokassa kaksi.
@@ -1525,7 +1525,7 @@ Toiminto, johon käyttäjällä ei ole oikeutta, näyttää `Ei käyttöoikeuksi
 
 **Uloskirjautuminen**
 
-- Valitse valikosta uloskirjautuminen.
+Lukko-kuvake, joka näkyy jokaisella välilehdellä. Kursorin liikkuessa kuvakkeen päälle, selain antaa vihjeen "Kirjaudu ulos".
 
 
 <!-- Tyypillisesti tässä riittää kertoa ohjelman käynnistykseen tarvittava URL sekä
