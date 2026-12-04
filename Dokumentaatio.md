@@ -1544,7 +1544,7 @@ Käyttäjätarina 6 Peruutusoikeus sisältämät toiveet toiminnallisuudesta pä
 
 Koodiin meille jäi vielä hieman siivottavaa (ns. ylimääräiset pois) sekä alkuperäinen ajatuksemme "ostosta" näkyy koodissa ja dokumentoinnissa. Käyttäjä käyttää sovellusta myyntiin, joten käyttöliittymään on rakennettu/korjattu myynti-termiä oston tilalle. 
 
-Tiimimme on onnistunut rakentamaan määrittelyitä noudattaen toimivan sovelluksen. Tiimijäsenten osaaminen on jokseenkin eri tasoilla, joten tiettyjen ominaisuuksien rakentamiseen jouduttiin käyttämään enemmän aikaa käsien puutteen vuoksi.
+Tiimimme on onnistunut rakentamaan määrittelyitä noudattaen toimivan sovelluksen. Tiimijäsenten osaaminen on jokseenkin eri tasoilla, joten tiettyjen ominaisuuksien rakentamiseen jouduttiin käyttämään enemmän aikaa käsien puutteen vuoksi. Kuljimme kuitenkin opintojakson mukaan luoden ensin backendin ja tämän jälkeen frontendin sovellukselle. Tulevaisuutta ajatellen näitä kahta kannattaisi kuljettaa rinnakkain, jotta tehtävät jakautuisivat tasaisemmin ja tiimin sisällä on mahdollista jakaa vastuita tasaisemmin.
 
 Kehityksen loppumetreillä huomasimme lipuista pois jääneen hinnan muokkauksen mahdollisuuden, eli lipputyypit sisältävät vakiohinnat. Tämä on puute sovelluksessamme ja mikäli sen toteutusta ei ehditä tekemään ennen käyttöönottoa, on se ensimmäinen korjattava asia jatkokehityksessä.
 
@@ -1554,7 +1554,6 @@ Konkreettisena toimena jatkokehityksen suhteen backendiin ja tietokantaan on luo
 
 Muita jatkokehityksen kohteita ovat seuraavien ominaisuuksien lisääminen käyttöliittymään: esityskerran muokkaaminen, esityskerran poisto ja/tai mahdollinen arkistointi. Järjestäjän tietojen muokkaaminen ja poisto. Myyntihistorian suodattaminen myyntiajankohdan, esityskerran ja/tai tapahtuman mukaan. Eri käyttäjäryhmien roolien lisääminen ja oikeuksien määrittäminen tarpeen mukaan. Myytyjen lippujen peruminen. Lisäksi lipun värikoodit punainen ja vihreä muutetaan, mikäli tilaaja katsoo värit ongelmalliseksi.
 
-Yksikkötesteissä löytyy tällä hetkellä vielä muutama @disabled testi tiedettyjen tietoturva puutteiden kohdalla. Nämä tullaan korjaamaan.
+Yksikkötesteissä löytyy tällä hetkellä vielä muutama @disabled testi tiedettyjen tietoturvapuutteiden kohdalla. Nämä tullaan korjaamaan.
 
-Ensisijainen korjattava asia on lipputyyppien hinnan muutosten mahdollistaminen käyttöliittymästä käsin, mikäli ominaisuutta ei ehditä toteuttaa viimeiseen, käyttöönottoa edeltävään demoon mennessä.
-
+Ensisijainen korjattava asia on lipputyyppien hinnan muutosten mahdollistaminen käyttöliittymästä käsin. Tätä toiminnallisuutta ei ehditty toteuttamaan tämän opintojakson puitteissa.
